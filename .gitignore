@@ -11,3 +11,6 @@ assets/images/*.png
 assets/images/*.webp
 assets/images/*.gif
 assets/images/*.avif
+
+# Exceptions
+!assets/images/Thumbnail.webp
