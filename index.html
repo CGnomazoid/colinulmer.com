@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colin Ulmer — Creative Technologist</title>
+  <meta name="description" content="Colin Ulmer is a Creative Technologist based in Redmond, WA." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <nav class="site-nav">
+    <a class="nav-logo" href="index.html">Colin Ulmer</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="about.html">About</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="mailto:me@colinulmer.com">Email</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-video-wrap">
+      <video
+        class="hero-video"
+        src="https://colinulmer.com/wp-content/uploads/2026/02/Website-Splash-NDA-1080p.mp4"
+        poster="https://colinulmer.com/wp-content/uploads/2026/01/Screenshot-2026-01-23-at-10.44.22-AM-scaled.webp"
+        autoplay
+        muted
+        loop
+        playsinline
+      ></video>
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <div class="liquid-glass-card">
+        <h1 class="card-name"><strong>Colin Ulmer</strong></h1>
+        <h2 class="card-title">Creative Technologist</h2>
+        <div class="card-buttons">
+          <a class="card-btn" href="about.html">About</a>
+          <a class="card-btn" href="projects.html">Projects</a>
+          <a class="card-btn" href="contact.html">Contact</a>
+          <a class="card-btn" href="mailto:me@colinulmer.com">Email</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    &copy; <span id="year"></span> Colin Ulmer
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const hamburger = document.getElementById('hamburger');
+    const navLinks  = document.getElementById('navLinks');
+    hamburger.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+    navLinks.querySelectorAll('a').forEach(a =>
+      a.addEventListener('click', () => navLinks.classList.remove('open'))
+    );
+  </script>
+</body>
+</html>

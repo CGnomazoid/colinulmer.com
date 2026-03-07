@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Colin Ulmer</title>
+  <meta name="description" content="Learn more about Colin Ulmer, Creative Technologist." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <nav class="site-nav">
+    <a class="nav-logo" href="index.html">Colin Ulmer</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="about.html">About</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="mailto:me@colinulmer.com">Email</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <header class="page-hero">
+    <h1>About</h1>
+    <p>Creative Technologist &mdash; Redmond, WA</p>
+  </header>
+
+  <main class="page-wrap">
+    <div class="about-grid">
+      <div>
+        <div class="about-photo-placeholder">&#128100;</div>
+      </div>
+
+      <div class="about-text">
+        <h2>Hi, I'm Colin.</h2>
+        <p>
+          I'm a Creative Technologist based in Redmond, WA. I work at the
+          intersection of design, engineering, and storytelling — building
+          experiences that feel as good as they look.
+        </p>
+        <p>
+          With a background spanning software development and creative
+          production, I bring ideas to life through code, motion, and
+          interactive media.
+        </p>
+        <p>
+          I'm always excited to explore new tools, platforms, and ways of
+          creating. Whether it's prototyping a new product, building a
+          web experience, or experimenting with emerging technology &mdash;
+          I'm in.
+        </p>
+        <div class="tags">
+          <span class="tag">Creative Technology</span>
+          <span class="tag">Web Development</span>
+          <span class="tag">Interactive Media</span>
+          <span class="tag">Motion</span>
+          <span class="tag">Prototyping</span>
+          <span class="tag">JavaScript</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; <span id="year"></span> Colin Ulmer
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const hamburger = document.getElementById('hamburger');
+    const navLinks  = document.getElementById('navLinks');
+    hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a =>
+      a.addEventListener('click', () => navLinks.classList.remove('open'))
+    );
+  </script>
+</body>
+</html>
