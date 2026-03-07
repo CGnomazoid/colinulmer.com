@@ -13,49 +13,148 @@
 </head>
 <body>
 
-  <nav class="glass-nav">
-    <a class="card-btn" href="index.html">Home</a>
-    <a class="card-btn" href="about.html">About</a>
-    <a class="card-btn" href="projects.html">Projects</a>
-    <a class="card-btn" href="contact.html">Contact</a>
-    <a class="card-btn" href="mailto:me@colinulmer.com">Email</a>
-  </nav>
+  <a class="back-btn" href="index.html">&#8592; Home</a>
 
-  <header class="page-hero">
-    <h1>Projects</h1>
-    <p>A selection of work and experiments</p>
-  </header>
-
-  <main class="page-wrap">
-    <div class="projects-grid">
-
-      <a class="project-card" href="https://github.com/ColinUlmer/DemonFile" target="_blank" rel="noopener">
-        <h3>DemonFile</h3>
-        <p>Short-term file hosting built with JavaScript. Upload a file, get a link, share it.</p>
-        <span class="project-tag">JavaScript &middot; Web</span>
-      </a>
-
-      <a class="project-card" href="https://github.com/ColinUlmer/File2Wallet" target="_blank" rel="noopener">
-        <h3>File2Wallet</h3>
-        <p>Command-line tool for generating Ethereum wallet private keys and addresses from any file.</p>
-        <span class="project-tag">JavaScript &middot; CLI &middot; Ethereum</span>
-      </a>
-
-      <div class="project-card" style="cursor: default; opacity: 0.5;">
-        <h3>More Coming Soon</h3>
-        <p>More projects and experiments on the way.</p>
-        <span class="project-tag">Stay tuned</span>
+  <!-- Password Modal -->
+  <div class="pw-overlay" id="pwOverlay">
+    <div class="pw-modal">
+      <p class="pw-label">Enter Password</p>
+      <p class="pw-sub">The password unlocks the full projects page and reel.</p>
+      <input class="pw-input" id="pwInput" type="password" placeholder="Password" autocomplete="off" />
+      <p class="pw-error" id="pwError">Incorrect password.</p>
+      <div class="pw-actions">
+        <button class="card-btn" id="pwCancel">Cancel</button>
+        <button class="card-btn pw-submit" id="pwSubmit">Unlock</button>
       </div>
-
+      <a class="card-btn" href="mailto:me@colinulmer.com?subject=Requesting%20NDA%20Password">Request Password</a>
     </div>
-  </main>
+  </div>
 
-  <footer class="site-footer">
-    &copy; <span id="year"></span> Colin Ulmer
-  </footer>
+  <section class="hero">
+    <div class="hero-video-wrap">
+      <video
+        class="hero-video"
+        src="assets/videos/CU-DotCom-Splash-TMed.mp4"
+        poster="assets/videos/StillFrame.webp"
+        autoplay
+        muted
+        loop
+        playsinline
+      ></video>
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content about-hero-content">
+      <div class="about-glass-card">
+        <p class="about-eyebrow">Projects</p>
+
+        <!-- Open projects -->
+        <div class="projects-grid">
+          <a class="project-card" href="elementa.html">
+            <h3>Elementa</h3>
+            <p>Immersive dining theater at The Gallery in downtown Los Angeles.</p>
+            <span class="project-tag">Themed Entertainment &middot; Projection Mapping</span>
+          </a>
+
+          <a class="project-card" href="horizon-lounge.html">
+            <h3>Horizon Lounge</h3>
+            <p>Projection mapped miniature LA skyline bar at The Gallery.</p>
+            <span class="project-tag">3D Printing &middot; Projection Mapping</span>
+          </a>
+        </div>
+
+        <div class="about-divider"></div>
+
+        <!-- NDA section -->
+        <div class="nda-section" id="ndaSection">
+          <div class="nda-locked" id="ndaLocked">
+            <p class="nda-label">&#128274; NDA Projects</p>
+            <p class="nda-sub">Additional work is protected under non-disclosure agreements.</p>
+            <button class="card-btn nda-unlock-btn" id="ndaUnlockBtn">Enter Password or Request Access</button>
+          </div>
+
+          <div class="nda-unlocked" id="ndaUnlocked">
+            <p class="about-eyebrow" style="margin-bottom: 1rem;">NDA Projects</p>
+            <div class="projects-grid">
+              <a class="project-card" href="nbc-hollywood-bowl.html">
+                <h3>Nightmare Before Christmas</h3>
+                <p>Large-scale projection spectacular at the Hollywood Bowl.</p>
+                <span class="project-tag">Mousetrappe &middot; Live Event</span>
+              </a>
+              <a class="project-card" href="expressions-of-america.html">
+                <h3>Expressions of America</h3>
+                <p>Nighttime spectacular at the National WWII Museum in New Orleans.</p>
+                <span class="project-tag">Medici XD &middot; AI Pipeline</span>
+              </a>
+              <a class="project-card" href="wondrous-journeys.html">
+                <h3>Wondrous Journeys</h3>
+                <p>Disney&rsquo;s 100th anniversary nighttime spectacular at Disneyland.</p>
+                <span class="project-tag">Mousetrappe &middot; Disney</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
 
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
+    // Change this to your desired password
+    const PASSWORD = 'Cerberus';
+
+    const overlay  = document.getElementById('pwOverlay');
+    const input    = document.getElementById('pwInput');
+    const error    = document.getElementById('pwError');
+    const unlockBtn = document.getElementById('ndaUnlockBtn');
+    const cancelBtn = document.getElementById('pwCancel');
+    const submitBtn = document.getElementById('pwSubmit');
+    const locked   = document.getElementById('ndaLocked');
+    const unlocked = document.getElementById('ndaUnlocked');
+
+    function showUnlocked() {
+      locked.style.display   = 'none';
+      unlocked.style.display = 'block';
+    }
+
+    // Persist unlock for the session
+    if (sessionStorage.getItem('nda_unlocked') === '1') {
+      showUnlocked();
+    }
+
+    unlockBtn.addEventListener('click', () => {
+      error.style.display = 'none';
+      input.value = '';
+      overlay.classList.add('active');
+      setTimeout(() => input.focus(), 50);
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      overlay.classList.remove('active');
+    });
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('active');
+    });
+
+    function tryUnlock() {
+      if (input.value === PASSWORD) {
+        sessionStorage.setItem('nda_unlocked', '1');
+        overlay.classList.remove('active');
+        showUnlocked();
+      } else {
+        error.style.display = 'block';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    submitBtn.addEventListener('click', tryUnlock);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryUnlock();
+    });
   </script>
+
+  <script src="script.js"></script>
 </body>
 </html>
