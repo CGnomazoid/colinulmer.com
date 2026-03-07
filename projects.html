@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Projects — Colin Ulmer</title>
   <meta name="description" content="Projects and work by Colin Ulmer, Creative Technologist." />
+  <link rel="icon" href="assets/favicons/cu-dotcom-fav.jpeg" type="image/jpeg" />
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,19 +13,12 @@
 </head>
 <body>
 
-  <nav class="site-nav">
-    <a class="nav-logo" href="index.html">Colin Ulmer</a>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="about.html">About</a></li>
-      <li><a href="projects.html">Projects</a></li>
-      <li><a href="contact.html">Contact</a></li>
-      <li><a href="mailto:me@colinulmer.com">Email</a></li>
-    </ul>
-    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+  <nav class="glass-nav">
+    <a class="card-btn" href="index.html">Home</a>
+    <a class="card-btn" href="about.html">About</a>
+    <a class="card-btn" href="projects.html">Projects</a>
+    <a class="card-btn" href="contact.html">Contact</a>
+    <a class="card-btn" href="mailto:me@colinulmer.com">Email</a>
   </nav>
 
   <header class="page-hero">
@@ -62,13 +56,6 @@
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
-
-    const hamburger = document.getElementById('hamburger');
-    const navLinks  = document.getElementById('navLinks');
-    hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
-    navLinks.querySelectorAll('a').forEach(a =>
-      a.addEventListener('click', () => navLinks.classList.remove('open'))
-    );
   </script>
 </body>
 </html>
