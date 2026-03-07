@@ -182,12 +182,14 @@ const ndaUnlocked = document.getElementById('ndaUnlocked');
 function openPasswordModal() {
   pwError.style.display = 'none';
   pwInput.value = '';
+  pwInput.type = 'password';
   pwOverlay.classList.add('active');
   setTimeout(() => pwInput.focus(), 50);
 }
 
 function closePasswordModal() {
   pwOverlay.classList.remove('active');
+  pwInput.type = 'text';
 }
 
 function tryUnlock() {
