@@ -1,0 +1,10 @@
+# Ignore large media files from git tracking (add them manually or via LFS)
+assets/videos/*.mp4
+assets/videos/*.mov
+assets/videos/*.webm
+assets/images/*.jpg
+assets/images/*.jpeg
+assets/images/*.png
+assets/images/*.webp
+assets/images/*.gif
+assets/images/*.avif
