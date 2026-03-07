@@ -82,7 +82,7 @@ html, body {
   scrollbar-width: none;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.4s ease;
 }
 
 .glass-nav::-webkit-scrollbar {
