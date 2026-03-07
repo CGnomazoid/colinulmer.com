@@ -1,3 +1,6 @@
+# macOS
+.DS_Store
+
 # Ignore large media files from git tracking (add them manually or via LFS)
 assets/videos/*.mp4
 assets/videos/*.mov
