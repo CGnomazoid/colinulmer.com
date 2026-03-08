@@ -130,6 +130,11 @@ function activateView(view, slug) {
     navBack.textContent = '\u2190 Home';
   }
 
+  if (view !== 'about') {
+    clearTimeout(scrollHideTimer);
+    scrollIndicator.classList.remove('visible');
+  }
+
   if (view === 'project' && slug) {
     renderProject(slug);
   }
@@ -245,6 +250,32 @@ document.addEventListener('click', e => {
 document.getElementById('navBack').addEventListener('click', () => {
   navigate(backDestination);
 });
+
+// ─── About Scroll Indicator ────────────────────────────────
+
+const aboutCard        = document.querySelector('#view-about .about-glass-card');
+const scrollIndicator  = document.getElementById('aboutScrollIndicator');
+const scrollThumb      = document.getElementById('aboutScrollThumb');
+let scrollHideTimer    = null;
+
+function updateScrollIndicator() {
+  const { scrollTop, scrollHeight, clientHeight } = aboutCard;
+  if (scrollHeight <= clientHeight) return;
+
+  const ratio      = clientHeight / scrollHeight;
+  const thumbPct   = ratio * 100;
+  const progress   = scrollTop / (scrollHeight - clientHeight);
+  const thumbTopPct = progress * (100 - thumbPct);
+
+  scrollThumb.style.height = `${thumbPct}%`;
+  scrollThumb.style.top    = `${thumbTopPct}%`;
+
+  scrollIndicator.classList.add('visible');
+  clearTimeout(scrollHideTimer);
+  scrollHideTimer = setTimeout(() => scrollIndicator.classList.remove('visible'), 1500);
+}
+
+aboutCard.addEventListener('scroll', updateScrollIndicator);
 
 // ─── Cursor Spotlight ──────────────────────────────────────
 
