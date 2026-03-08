@@ -200,12 +200,12 @@ html, body {
 #view-about,
 #view-projects,
 #view-project {
-  padding-top: 4.5rem;
+  padding-top: 6rem;
   align-items: flex-start;
 }
 
 #view-contact {
-  padding-top: 4.5rem;
+  padding-top: 6rem;
 }
 
 /* ============================================================
@@ -675,7 +675,7 @@ html, body {
   #view-projects,
   #view-project,
   #view-contact {
-    padding-top: 4rem;
+    padding-top: 5.5rem;
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
