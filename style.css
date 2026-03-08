@@ -103,6 +103,43 @@ html, body {
 }
 
 /* ============================================================
+   Top Center Nav
+   ============================================================ */
+
+.top-nav {
+  position: fixed;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(-0.5rem);
+  z-index: 100;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.4rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.top-nav.visible {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(-50%) translateY(0);
+}
+
+.top-nav .card-btn {
+  width: auto;
+  padding: 0.65rem 1.4rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 0.88rem;
+}
+
+.top-nav .card-btn.active {
+  background: linear-gradient(150deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.18) 100%);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ============================================================
    App Container & Views
    ============================================================ */
 
@@ -610,6 +647,11 @@ html, body {
     padding-top: 4rem;
     padding-left: 0.75rem;
     padding-right: 0.75rem;
+  }
+
+  .top-nav .card-btn {
+    padding: 0.55rem 1rem;
+    font-size: 0.78rem;
   }
 
   .projects-grid {

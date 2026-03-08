@@ -110,9 +110,16 @@ function activateView(view, slug) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
 
   const nav = document.getElementById('siteNav');
+  const topNav = document.getElementById('topNav');
   const isHome = view === 'home';
   nav.classList.toggle('visible', !isHome);
   nav.setAttribute('aria-hidden', isHome ? 'true' : 'false');
+  topNav.classList.toggle('visible', !isHome);
+
+  // Highlight active top-nav button
+  topNav.querySelectorAll('.card-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.nav === view);
+  });
 
   const navBack = document.getElementById('navBack');
   if (view === 'project') {
