@@ -2,15 +2,12 @@
    ColinUlmer.com — Single Page App
    ============================================================ */
 
-const PASSWORD = 'Cerberus';
-
 // ─── Project data ──────────────────────────────────────────
 
 const PROJECTS = {
   'elementa': {
     eyebrow: 'The Gallery \u2014 Los Angeles, CA',
     title: 'Elementa',
-    nda: false,
     body: [
       '<strong>Elementa</strong> is an immersive dining theater experience at <strong>The Gallery</strong> in downtown Los Angeles. Guests are taken on a 5-course culinary journey through the five classical elements \u2014 Earth, Water, Air, Fire, and the Aether \u2014 with each course preceded by a live show moment from our narrator character, <strong>The Curator</strong>.',
       'The 80-seat theater features 20 interactive projection mapped tables that respond to hand gestures, four massive projection mapped windows, and two large sculptural surfaces used as projection canvases. Every surface in the room becomes part of the story.',
@@ -29,7 +26,6 @@ const PROJECTS = {
   'horizon-lounge': {
     eyebrow: 'The Gallery \u2014 Los Angeles, CA',
     title: 'Horizon Lounge',
-    nda: false,
     body: [
       'The <strong>Horizon Lounge</strong> is the bar and restaurant space within <strong>The Gallery</strong> in downtown Los Angeles. The concept: a living, breathing miniature version of the Downtown LA skyline with projection mapping and miniature screens in the windows to make it come alive.',
       'Alongside another artist, I designed and modeled <strong>52 unique miniature building facades</strong> that were 3D printed in-house at our shop in Burbank, California. The assembly structure was engineered to allow individual facades to be removed easily for repairs and seasonal updates.',
@@ -44,60 +40,33 @@ const PROJECTS = {
       { label: 'Venue',  value: 'The Gallery, Downtown LA' },
     ],
   },
-
-  'nbc-hollywood-bowl': {
-    eyebrow: 'The Hollywood Bowl \u2014 Los Angeles, CA',
-    title: 'Nightmare Before Christmas',
-    nda: true,
-    body: [
-      '<strong>The Nightmare Before Christmas</strong> at the Hollywood Bowl is an annual live-to-film concert experience featuring a full orchestra performing Danny Elfman\u2019s iconic score alongside stunning large-scale visuals projected across the Bowl\u2019s famous shell and surrounding architecture.',
-      'Working at <strong>Mousetrappe</strong>, I contributed to the production of visual content for this world-class event, working through the production pipeline from asset creation through final compositing and delivery.',
-    ],
-    meta: [
-      { label: 'Client', value: 'The Hollywood Bowl' },
-      { label: 'Studio', value: 'Mousetrappe' },
-      { label: 'Type',   value: 'Large-Scale Projection \u00b7 Live Event' },
-    ],
-  },
-
-  'expressions-of-america': {
-    eyebrow: 'National WWII Museum \u2014 New Orleans, LA',
-    title: 'Expressions of America',
-    nda: true,
-    body: [
-      '<strong>Expressions of America</strong> is a nighttime spectacular at the <strong>National World War II Museum</strong> in New Orleans, celebrating the stories and sacrifices of the American people through large-scale immersive visuals.',
-      'Working at <strong>Medici XD</strong>, I developed and implemented an <strong>AI-based upscaling and colorization pipeline</strong> for over <strong>2,000 archival images</strong>, bringing historical photographs to life with modern fidelity while preserving their authenticity and historical integrity.',
-    ],
-    meta: [
-      { label: 'Client', value: 'National WWII Museum' },
-      { label: 'Studio', value: 'Medici XD' },
-      { label: 'Type',   value: 'Nighttime Spectacular \u00b7 AI Pipeline' },
-    ],
-  },
-
-  'wondrous-journeys': {
-    eyebrow: 'Disneyland \u2014 Anaheim, CA',
-    title: 'Wondrous Journeys',
-    nda: true,
-    body: [
-      '<strong>Wondrous Journeys</strong> is a nighttime spectacular at <strong>Disneyland</strong> in Anaheim, California, celebrating Disney\u2019s 100th anniversary through large-scale projection mapping, fireworks, and immersive storytelling across the park\u2019s iconic structures and waterways.',
-      'Working at <strong>Mousetrappe</strong>, I contributed to the visual production of this landmark show, working across the pipeline from asset creation through compositing for one of Disney\u2019s most significant anniversary celebrations.',
-    ],
-    meta: [
-      { label: 'Client', value: 'Disney' },
-      { label: 'Studio', value: 'Mousetrappe' },
-      { label: 'Type',   value: 'Nighttime Spectacular \u00b7 Projection Mapping' },
-    ],
-  },
 };
 
 // ─── Router ────────────────────────────────────────────────
 
 let backDestination = 'home';
+const KNOWN_VIEWS = new Set(['home', 'about', 'projects', 'contact', 'project']);
+
+function normalizeRoute(view, slug) {
+  if (!KNOWN_VIEWS.has(view)) return { view: 'home', slug: null };
+  if (view === 'project' && !PROJECTS[slug]) return { view: 'projects', slug: null };
+  return { view, slug: slug || null };
+}
+
+function parseHashRoute() {
+  const hash = window.location.hash.replace(/^#/, '');
+  if (!hash) return { view: 'home', slug: null };
+  if (KNOWN_VIEWS.has(hash) && hash !== 'project') return { view: hash, slug: null };
+  if (hash.startsWith('project/')) {
+    return normalizeRoute('project', decodeURIComponent(hash.slice('project/'.length)));
+  }
+  return { view: 'home', slug: null };
+}
 
 function navigate(view, slug) {
-  history.pushState({ view, slug: slug || null }, '', makeHash(view, slug));
-  activateView(view, slug);
+  const route = normalizeRoute(view, slug);
+  history.pushState(route, '', makeHash(route.view, route.slug));
+  activateView(route.view, route.slug);
 }
 
 function makeHash(view, slug) {
@@ -149,15 +118,15 @@ function activateView(view, slug) {
 }
 
 window.addEventListener('popstate', e => {
-  const { view, slug } = e.state || { view: 'home', slug: null };
-  activateView(view, slug);
+  const route = e.state ? normalizeRoute(e.state.view, e.state.slug) : parseHashRoute();
+  activateView(route.view, route.slug);
 });
 
 // ─── Project Renderer ──────────────────────────────────────
 
 function renderProject(slug) {
   const p = PROJECTS[slug];
-  if (!p) return;
+  if (!p) return false;
 
   const bodyHtml = p.body.map(t => `<p>${t}</p>`).join('');
 
@@ -181,55 +150,8 @@ function renderProject(slug) {
   `;
 
   attachSpotlights();
+  return true;
 }
-
-// ─── NDA Gate ──────────────────────────────────────────────
-
-const pwOverlay   = document.getElementById('pwOverlay');
-const pwInput     = document.getElementById('pwInput');
-const pwError     = document.getElementById('pwError');
-const ndaLocked   = document.getElementById('ndaLocked');
-const ndaUnlocked = document.getElementById('ndaUnlocked');
-
-function openPasswordModal() {
-  pwError.style.display = 'none';
-  pwInput.value = '';
-  pwInput.type = 'password';
-  pwOverlay.classList.add('active');
-  setTimeout(() => pwInput.focus(), 50);
-}
-
-function closePasswordModal() {
-  pwOverlay.classList.remove('active');
-  pwInput.type = 'text';
-}
-
-function tryUnlock() {
-  if (pwInput.value === PASSWORD) {
-    sessionStorage.setItem('nda_unlocked', '1');
-    closePasswordModal();
-    showNdaProjects();
-  } else {
-    pwError.style.display = 'block';
-    pwInput.value = '';
-    pwInput.focus();
-  }
-}
-
-function showNdaProjects() {
-  ndaLocked.style.display = 'none';
-  ndaUnlocked.style.display = 'block';
-}
-
-if (sessionStorage.getItem('nda_unlocked') === '1') {
-  showNdaProjects();
-}
-
-document.getElementById('ndaUnlockBtn').addEventListener('click', openPasswordModal);
-document.getElementById('pwCancel').addEventListener('click', closePasswordModal);
-document.getElementById('pwSubmit').addEventListener('click', tryUnlock);
-pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
-pwOverlay.addEventListener('click', e => { if (e.target === pwOverlay) closePasswordModal(); });
 
 // ─── Event Delegation ──────────────────────────────────────
 
@@ -259,6 +181,7 @@ const scrollThumb      = document.getElementById('aboutScrollThumb');
 let scrollHideTimer    = null;
 
 function updateScrollIndicator() {
+  if (!aboutCard) return;
   const { scrollTop, scrollHeight, clientHeight } = aboutCard;
   if (scrollHeight <= clientHeight) return;
 
@@ -275,14 +198,14 @@ function updateScrollIndicator() {
   scrollHideTimer = setTimeout(() => scrollIndicator.classList.remove('visible'), 1500);
 }
 
-aboutCard.addEventListener('scroll', updateScrollIndicator);
+if (aboutCard) aboutCard.addEventListener('scroll', updateScrollIndicator);
 
 // ─── Cursor Spotlight ──────────────────────────────────────
 
 const spotlightAttached = new WeakSet();
 
 function attachSpotlights() {
-  document.querySelectorAll('.liquid-glass-card, .about-glass-card, .project-card, .pw-modal').forEach(el => {
+  document.querySelectorAll('.liquid-glass-card, .about-glass-card, .project-card').forEach(el => {
     if (spotlightAttached.has(el)) return;
     spotlightAttached.add(el);
     el.addEventListener('mousemove', e => {
@@ -295,6 +218,7 @@ function attachSpotlights() {
 
 // ─── Init ──────────────────────────────────────────────────
 
-history.replaceState({ view: 'home', slug: null }, '');
-document.getElementById('view-home').classList.add('active');
+const initialRoute = parseHashRoute();
+history.replaceState(initialRoute, '', makeHash(initialRoute.view, initialRoute.slug));
+activateView(initialRoute.view, initialRoute.slug);
 attachSpotlights();

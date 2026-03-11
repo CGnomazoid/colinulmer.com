@@ -485,13 +485,6 @@ html, body {
   text-align: center;
 }
 
-.nda-locked {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-}
-
 .nda-label {
   font-size: 1rem;
   font-weight: 700;
@@ -508,11 +501,6 @@ html, body {
 .nda-unlock-btn {
   width: auto;
   padding: 0.55rem 1.5rem;
-}
-
-.nda-unlocked {
-  display: none;
-  text-align: left;
 }
 
 /* ============================================================
@@ -548,106 +536,6 @@ html, body {
   font-size: 0.9rem;
   color: var(--text-muted);
   text-align: right;
-}
-
-/* ============================================================
-   Password Modal
-   ============================================================ */
-
-.pw-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s;
-}
-
-.pw-overlay.active {
-  opacity: 1;
-  pointer-events: all;
-}
-
-.pw-modal {
-  background: linear-gradient(150deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(2) brightness(1.06);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(2) brightness(1.06);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--glass-shadow),
-    inset 0 1.5px 0 rgba(255,255,255,0.6),
-    inset 0 -1px 0 rgba(0,0,0,0.2),
-    inset 1px 0 0 rgba(255,255,255,0.12),
-    inset -1px 0 0 rgba(255,255,255,0.12);
-  padding: 2rem;
-  width: 100%;
-  max-width: 340px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.pw-label {
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: var(--text-light);
-}
-
-.pw-sub {
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  line-height: 1.5;
-}
-
-.pw-input {
-  width: 100%;
-  padding: 0.65rem 1rem;
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: var(--radius-btn);
-  color: var(--text-light);
-  font-size: 0.95rem;
-  font-family: var(--font-sans);
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.pw-input:focus {
-  border-color: rgba(255,255,255,0.45);
-}
-
-.pw-input::placeholder {
-  color: rgba(255,255,255,0.3);
-}
-
-.pw-error {
-  font-size: 0.8rem;
-  color: rgba(255,120,120,0.9);
-  display: none;
-}
-
-.pw-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-}
-
-.pw-actions .card-btn {
-  flex: 1;
-}
-
-.pw-modal > .card-btn {
-  text-align: center;
-}
-
-.pw-submit {
-  background: rgba(255,255,255,0.18) !important;
 }
 
 /* ============================================================

@@ -14,3 +14,9 @@ assets/images/*.avif
 
 # Exceptions
 !assets/images/Thumbnail.webp
+.aider*
+
+# Node / test tooling
+node_modules/
+playwright-report/
+test-results/

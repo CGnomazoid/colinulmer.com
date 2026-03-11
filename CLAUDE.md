@@ -20,15 +20,10 @@ There are no tests, no linting configuration, and no compilation steps.
 
 ## Architecture
 
-All pages share a single `style.css` and `script.js`.
-
-**Pages:**
-- `index.html` — Landing page with fullscreen video hero and glass card navigation
-- `about.html` — Bio in a scrollable glass card
-- `projects.html` — Project grid with NDA password gate
-- `contact.html` — Contact links
-- `elementa.html`, `horizon-lounge.html` — Open project detail pages
-- `expressions-of-america.html`, `nbc-hollywood-bowl.html`, `wondrous-journeys.html` — NDA-protected project detail pages (require password to view)
+The site is a single-page app:
+- `index.html` — Contains all views (`home`, `about`, `projects`, `contact`, and dynamic `project` detail container)
+- `style.css` — Shared design system and component styles for all views
+- `script.js` — Hash-based router, view activation, project detail rendering, and interactive UI behavior
 
 **Design system (`style.css`):**
 - CSS custom properties defined in `:root` — use these for colors, spacing, radii, and blur values rather than hardcoding
@@ -36,9 +31,13 @@ All pages share a single `style.css` and `script.js`.
 - Cursor spotlight effect on glass cards: `--mouse-x`/`--mouse-y` CSS variables set by `script.js` drive a radial gradient `::before` pseudo-element that fades in on hover
 - Responsive breakpoint at `700px` (mobile)
 
-**NDA password gate:**
-- `projects.html` has inline JS that gates the NDA project cards behind a modal. The password is hardcoded as `'Cerberus'` in both `projects.html` (inline `<script>`) and `script.js` (for individual NDA project pages).
-- Unlock state is persisted in `sessionStorage` under key `nda_unlocked`.
+**Routing:**
+- Views use hash routes (`#about`, `#projects`, `#contact`, `#project/<slug>`)
+- `script.js` parses the current hash at startup so direct links and reloads restore the correct view
+
+**NDA handling:**
+- NDA case studies are not shipped as client-side page content
+- The projects view provides a direct "Request Access" CTA via email
 
 **Assets:**
 - `assets/videos/` — Hero background video (`CU-DotCom-Splash-TMed.mp4`) and WebP still frame poster
@@ -48,7 +47,6 @@ All pages share a single `style.css` and `script.js`.
 
 ## Adding a New Project Page
 
-1. Copy an existing project detail page (e.g. `elementa.html`) as a template
-2. Update `<title>`, meta tags, and page content
-3. Add a `.project-card` entry in `projects.html` linking to the new page
-4. If NDA-protected, add it inside `#ndaUnlocked` in `projects.html` and include the `pwOverlay` / `pwContent` password gate markup from an existing NDA page
+1. Add a new project entry to `PROJECTS` in `script.js` (keyed by slug)
+2. Add a corresponding `.project-card` button in the `#view-projects` section of `index.html` using `data-project="<slug>"`
+3. Verify the route `#project/<slug>` renders correctly and deep-links after reload

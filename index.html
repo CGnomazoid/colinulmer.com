@@ -204,31 +204,9 @@
         <div class="about-divider"></div>
 
         <div class="nda-section">
-          <div class="nda-locked" id="ndaLocked">
-            <p class="nda-label">&#128274; NDA Projects</p>
-            <p class="nda-sub">Additional work is protected under non-disclosure agreements.</p>
-            <button class="card-btn nda-unlock-btn" id="ndaUnlockBtn">Enter Password or Request Access</button>
-          </div>
-          <div class="nda-unlocked" id="ndaUnlocked">
-            <p class="about-eyebrow" style="margin-bottom: 1rem;">More Projects</p>
-            <div class="projects-grid">
-              <button class="project-card" data-project="nbc-hollywood-bowl">
-                <h3>Nightmare Before Christmas</h3>
-                <p>Large-scale projection spectacular at the Hollywood Bowl.</p>
-                <span class="project-tag">Mousetrappe &middot; Live Event</span>
-              </button>
-              <button class="project-card" data-project="expressions-of-america">
-                <h3>Expressions of America</h3>
-                <p>Nighttime spectacular at the National WWII Museum in New Orleans.</p>
-                <span class="project-tag">Medici XD &middot; AI Pipeline</span>
-              </button>
-              <button class="project-card" data-project="wondrous-journeys">
-                <h3>Wondrous Journeys</h3>
-                <p>Disney&rsquo;s 100th anniversary nighttime spectacular at Disneyland.</p>
-                <span class="project-tag">Mousetrappe &middot; Disney</span>
-              </button>
-            </div>
-          </div>
+          <p class="nda-label">&#128274; NDA Projects</p>
+          <p class="nda-sub">Additional case studies are shared privately with approved partners.</p>
+          <a class="card-btn nda-unlock-btn" href="mailto:me@colinulmer.com?subject=Requesting%20NDA%20Access">Request Access</a>
         </div>
 
       </div>
@@ -252,21 +230,6 @@
     </section>
 
   </main>
-
-  <!-- NDA Password Modal -->
-  <div class="pw-overlay" id="pwOverlay">
-    <div class="pw-modal">
-      <p class="pw-label">Enter Password</p>
-      <p class="pw-sub">Additional work is protected under NDA. Enter the password to unlock.</p>
-      <input class="pw-input" id="pwInput" type="text" placeholder="Password" autocomplete="off" />
-      <p class="pw-error" id="pwError">Incorrect password.</p>
-      <div class="pw-actions">
-        <button class="card-btn" id="pwCancel">Cancel</button>
-        <button class="card-btn pw-submit" id="pwSubmit">Unlock</button>
-      </div>
-      <a class="card-btn" href="mailto:me@colinulmer.com?subject=Requesting%20NDA%20Password">Request Password</a>
-    </div>
-  </div>
 
   <script src="script.js"></script>
 </body>
