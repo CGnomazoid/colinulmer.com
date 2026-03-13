@@ -1,224 +1,437 @@
-/* ============================================================
-   ColinUlmer.com — Single Page App
-   ============================================================ */
-
-// ─── Project data ──────────────────────────────────────────
-
 const PROJECTS = {
-  'elementa': {
-    eyebrow: 'The Gallery \u2014 Los Angeles, CA',
-    title: 'Elementa',
+  elementa: {
+    eyebrow: "The Gallery - Los Angeles, CA",
+    title: "Elementa",
+    summary: "Immersive dining theater at The Gallery in downtown Los Angeles.",
+    tag: "Themed Entertainment · Projection Mapping",
     body: [
-      '<strong>Elementa</strong> is an immersive dining theater experience at <strong>The Gallery</strong> in downtown Los Angeles. Guests are taken on a 5-course culinary journey through the five classical elements \u2014 Earth, Water, Air, Fire, and the Aether \u2014 with each course preceded by a live show moment from our narrator character, <strong>The Curator</strong>.',
-      'The 80-seat theater features 20 interactive projection mapped tables that respond to hand gestures, four massive projection mapped windows, and two large sculptural surfaces used as projection canvases. Every surface in the room becomes part of the story.',
-      '<strong>Elementa</strong> opened in <strong>January 2025</strong> to rave reviews for the food, the live performance, and the overall theater experience.',
+      "<strong>Elementa</strong> is an immersive dining theater experience at <strong>The Gallery</strong> in downtown Los Angeles. Guests are taken on a 5-course culinary journey through the five classical elements - Earth, Water, Air, Fire, and the Aether - with each course preceded by a live show moment from our narrator character, <strong>The Curator</strong>.",
+      "The 80-seat theater features 20 interactive projection mapped tables that respond to hand gestures, four massive projection mapped windows, and two large sculptural surfaces used as projection canvases. Every surface in the room becomes part of the story.",
+      "<strong>Elementa</strong> opened in <strong>January 2025</strong> to rave reviews for the food, the live performance, and the overall theater experience."
     ],
     body2: [
-      'As <strong>Technical Director</strong>, I was responsible for all show and technical systems in the building \u2014 from hardware maintenance and software upkeep to overseeing new media content production and seasonal updates.',
+      "As <strong>Technical Director</strong>, I was responsible for all show and technical systems in the building - from hardware maintenance and software upkeep to overseeing new media content production and seasonal updates."
     ],
     meta: [
-      { label: 'Role',   value: 'Technical Director' },
-      { label: 'Opened', value: 'January 2025' },
-      { label: 'Venue',  value: 'The Gallery, Downtown LA' },
-    ],
+      { label: "Role", value: "Technical Director" },
+      { label: "Opened", value: "January 2025" },
+      { label: "Venue", value: "The Gallery, Downtown LA" }
+    ]
   },
-
-  'horizon-lounge': {
-    eyebrow: 'The Gallery \u2014 Los Angeles, CA',
-    title: 'Horizon Lounge',
+  "horizon-lounge": {
+    eyebrow: "The Gallery - Los Angeles, CA",
+    title: "Horizon Lounge",
+    summary: "Projection mapped miniature LA skyline bar at The Gallery.",
+    tag: "3D Printing · Projection Mapping",
     body: [
-      'The <strong>Horizon Lounge</strong> is the bar and restaurant space within <strong>The Gallery</strong> in downtown Los Angeles. The concept: a living, breathing miniature version of the Downtown LA skyline with projection mapping and miniature screens in the windows to make it come alive.',
-      'Alongside another artist, I designed and modeled <strong>52 unique miniature building facades</strong> that were 3D printed in-house at our shop in Burbank, California. The assembly structure was engineered to allow individual facades to be removed easily for repairs and seasonal updates.',
-      'The cityscape is updated seasonally. For <strong>Valentine\u2019s Day 2025</strong>, the city was mapped to show hearts and candy with a warm sunset filling the skyline behind it.',
+      "The <strong>Horizon Lounge</strong> is the bar and restaurant space within <strong>The Gallery</strong> in downtown Los Angeles. The concept: a living, breathing miniature version of the Downtown LA skyline with projection mapping and miniature screens in the windows to make it come alive.",
+      "Alongside another artist, I designed and modeled <strong>52 unique miniature building facades</strong> that were 3D printed in-house at our shop in Burbank, California. The assembly structure was engineered to allow individual facades to be removed easily for repairs and seasonal updates.",
+      "The cityscape is updated seasonally. For <strong>Valentine's Day 2025</strong>, the city was mapped to show hearts and candy with a warm sunset filling the skyline behind it."
     ],
     body2: [
-      'As <strong>Technical Director</strong>, I oversaw the production and installation of all immersive elements in the space, as well as ongoing maintenance of the projection systems and the creation of new seasonal content.',
+      "As <strong>Technical Director</strong>, I oversaw the production and installation of all immersive elements in the space, as well as ongoing maintenance of the projection systems and the creation of new seasonal content."
     ],
     meta: [
-      { label: 'Role',   value: 'Technical Director' },
-      { label: 'Opened', value: 'January 2025' },
-      { label: 'Venue',  value: 'The Gallery, Downtown LA' },
-    ],
-  },
+      { label: "Role", value: "Technical Director" },
+      { label: "Opened", value: "January 2025" },
+      { label: "Venue", value: "The Gallery, Downtown LA" }
+    ]
+  }
 };
 
-// ─── Router ────────────────────────────────────────────────
+// Encrypted payload for NDA projects. Content is decrypted client-side only after
+// a correct password is entered and is not shipped as plain text in page markup.
+const NDA_ENCRYPTED_PAYLOAD = {
+  kdf: "PBKDF2",
+  hash: "SHA-256",
+  iterations: 200000,
+  salt: "s0A6Kt3Ns6301Rwg+2kZtA==",
+  iv: "tX0PbkbXZEU31ZOu",
+  ciphertext: "T1tDXmUXkmd2c8sIQqqIqydyRqpA3os4gZyVQgds0B1rLMb6MfLR9Vf9NkKYn8qcCsWQIdK/lHXGqjXbyCuHrg3kFdS0B5UVnc2O9btxgl0tninxgX1acU+NqrhKvM2NUMIYbUewn0ZT/iUkrTJUfkAzn+652H6DLqprEJKX79ZimxASRIoUeze9yVabY8M9vGzgq0wKdbBVjK8gO12eHV5nonx34prOGg+E1k8yf+UP117p8PaAYe5KBQCv/kZYkMhgCdLmB/TPdNraHvXE+fRuK5OwywclO17jnX/EDhpvOlKoTG+MHBGuoHySjfGx/jadFC3/lq3z9gGO0lEOUTK8eVAazGGNrSa9hHQQoLTpV+M4UPCG7doKfApqE4qr+JSK+AWvQsRpEtGEQt3ZlUd3pKEADQZab52WSp3YmI0X1y/9jjmC5t50TtMdrfbCeU+7NnpyUlPstSO2wA3N3rcazoJuUcOCCJ1BScarXQovVC4EmTooOp1E7eSNn5SvD3qqHd61Fx0QObjM0tSh5nxZmc1CFIao7Zj8z1a/m7n/qxSmipop5aJIZl/dNTFAhoVnrWoeAjDJaEyPZezXxdrdb3eGVTnmtj1oW3//MH0fssOzLzXwIXsFISwSek0dW9dXGpodrFO1qzxIkAhBgSrGomIWZ7YBuZEVNWcZ1EJoaEkDGOUt3lpSN1YLVKvVeLoOtfQwMTYJQJVygTi2aKp+fqccJN3m2Fe8QBvqkJw0sEY/tM+xO0fqdLH4BlRgI8XDrO6pgSL/M3Giw3HgMGtrlI6AKNK7jQCH99UxMNUb8gyr2xW+LgP8zqsXGDPAmzRBoswN1CrNdmK2dnPGF9jDqjwJgDDkWqpjEAmpU9V1upJI97QSPnJYdRsX2Bcx8VljKU2O1HVQjHFrVBR/VL6vzfLT8bqUrqa/xlEmCk2QxAL09mFR2bpqzcCZRiRrKpzrD75trdrI3RGQMrX/5AZWwVefNznMy72NkyAU+6h2QRBeLSDnYrXWC94RskvWekm+C977YASkT8i4d5VquzYgIDO/fDkQngUdTBwcZk+Tq8TziC/lLNcH/EfZ5N+7p28un8WY5oBzY2hduaQ4ORxPyEy42/ydqENiHaoA2HlXmo1jWDjS7IANtk57iwRN4ePfSB/dILocBORpHf5KSRndB63hRVTvxvCt/gaVKOar2NZ2gTOLnbHHSDEpUHwYEAU4C/1ALUr+vTRisbgVKXz3+yktSGonYTOyVx/OOlU7R4BbfWjfrrLq8P3WgxFZ60xMK8sg7ziKC8IcM5sgIpcgv46EoufMpJ6UvRQNK5HaBatqMUtumh0JY+M8r1SD1XsRu8APP3ZffWrTvAxWMsXc0pb5QF/LteQ3lsZsbhSW+wLh9lDaOL4zEqoqg1yRQjtDDVVH5oOb5cR8368ooK1dKgAI3QqrB6Wb8Ge3N5kgnNwxIlOAkc0F4UmQ5fZLY2dDeRsLTNm9iaPfVWJJL6kdwKLuz/iAQY47PhL9aWjEaZR7chFEoW9DSoVmvBPP9V46U6/SnrtmAlItI5FQGTL59PPmpsYAtifWOORbWWU1DfJsgZcZZlpW+N+1r4RdJORMyOvIEfOyKSbDUBf/4J5L3GDk1pLuqiXVKQ9hkoDvj/u5Mpv86xu042a9zkRVeWiUNLaQiMNHa1oWLM4bOxy2lrrFHHv131kfU22OiTny9Hg2UMKwkqeA4HFCDvB30wP76jiuui880DDR2UNmZN2IQjQ/fWtSmfswwmH8qELOeuIZN9j1x1001F73Sjub59SRbWTc1VYkWV6nTKiQctf0Ua2XNJKmBW64Sg54hBTfSOHijDUKXUYvYXT2x9kzyEEBvcvfhLRnx840hr9aqpfrARX1pfQazq4TwRwDIUsQaTh9amzAyjaOCJpTfng2Vjk+z5wEFfSrSnU+f3P5Wlr8LOaClBIaLV9dgZy2hENhFapI0LQooy/jJX8uwWm5E4Ngqg0=",
+  tag: "OwN3Lgk+3/ksefGONudurQ=="
+};
 
-let backDestination = 'home';
-const KNOWN_VIEWS = new Set(['home', 'about', 'projects', 'contact', 'project']);
+let backDestination = "home";
+let ndaProjects = {};
+let ndaUnlocked = false;
+
+const KNOWN_VIEWS = new Set(["home", "about", "projects", "contact", "project"]);
 
 function normalizeRoute(view, slug) {
-  if (!KNOWN_VIEWS.has(view)) return { view: 'home', slug: null };
-  if (view === 'project' && !PROJECTS[slug]) return { view: 'projects', slug: null };
+  if (!KNOWN_VIEWS.has(view)) {
+    return { view: "home", slug: null };
+  }
+
+  if (view === "project") {
+    const hasPublicProject = Boolean(PROJECTS[slug]);
+    const hasNdaProject = Boolean(ndaUnlocked && ndaProjects[slug]);
+    if (!hasPublicProject && !hasNdaProject) {
+      return { view: "projects", slug: null };
+    }
+  }
+
   return { view, slug: slug || null };
 }
 
 function parseHashRoute() {
-  const hash = window.location.hash.replace(/^#/, '');
-  if (!hash) return { view: 'home', slug: null };
-  if (KNOWN_VIEWS.has(hash) && hash !== 'project') return { view: hash, slug: null };
-  if (hash.startsWith('project/')) {
-    return normalizeRoute('project', decodeURIComponent(hash.slice('project/'.length)));
+  const hash = window.location.hash.replace(/^#/, "");
+
+  if (!hash) {
+    return { view: "home", slug: null };
   }
-  return { view: 'home', slug: null };
+
+  if (KNOWN_VIEWS.has(hash) && hash !== "project") {
+    return { view: hash, slug: null };
+  }
+
+  if (hash.startsWith("project/")) {
+    return normalizeRoute("project", decodeURIComponent(hash.slice("project/".length)));
+  }
+
+  return { view: "home", slug: null };
+}
+
+function makeHash(view, slug) {
+  if (view === "home") {
+    return location.pathname;
+  }
+
+  if (view === "project") {
+    return `#project/${slug}`;
+  }
+
+  return `#${view}`;
 }
 
 function navigate(view, slug) {
   const route = normalizeRoute(view, slug);
-  history.pushState(route, '', makeHash(route.view, route.slug));
+  history.pushState(route, "", makeHash(route.view, route.slug));
   activateView(route.view, route.slug);
 }
 
-function makeHash(view, slug) {
-  if (view === 'home') return location.pathname;
-  if (view === 'project') return `#project/${slug}`;
-  return `#${view}`;
+function getProject(slug) {
+  if (PROJECTS[slug]) {
+    return { project: PROJECTS[slug], isNda: false };
+  }
+
+  if (ndaUnlocked && ndaProjects[slug]) {
+    return { project: ndaProjects[slug], isNda: true };
+  }
+
+  return { project: null, isNda: false };
 }
 
 function activateView(view, slug) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-
-  const nav = document.getElementById('siteNav');
-  const topNav = document.getElementById('topNav');
-  const isHome = view === 'home';
-  nav.classList.toggle('visible', !isHome);
-  nav.setAttribute('aria-hidden', isHome ? 'true' : 'false');
-  topNav.classList.toggle('visible', !isHome);
-
-  // Highlight active top-nav button
-  topNav.querySelectorAll('.card-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.nav === view);
+  const targetViewId = `view-${view}`;
+  document.querySelectorAll(".view").forEach((section) => {
+    const isActive = section.id === targetViewId;
+    section.classList.toggle("active", isActive);
+    section.setAttribute("aria-hidden", isActive ? "false" : "true");
+    section.inert = !isActive;
   });
 
-  const navBack = document.getElementById('navBack');
-  if (view === 'project') {
-    backDestination = 'projects';
-    navBack.textContent = '\u2190 Projects';
+  const siteNav = document.getElementById("siteNav");
+  const topNav = document.getElementById("topNav");
+  const navBack = document.getElementById("navBack");
+  const isHome = view === "home";
+
+  siteNav.classList.toggle("visible", !isHome);
+  siteNav.setAttribute("aria-hidden", isHome ? "true" : "false");
+  siteNav.inert = isHome;
+  topNav.classList.toggle("visible", !isHome);
+  topNav.setAttribute("aria-hidden", isHome ? "true" : "false");
+  topNav.inert = isHome;
+
+  topNav.querySelectorAll("[data-nav]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.nav === view);
+  });
+
+  if (view === "project") {
+    const rendered = renderProject(slug);
+    if (!rendered) {
+      navigate("projects");
+      return;
+    }
+    backDestination = "projects";
+    navBack.textContent = "← Projects";
   } else {
-    backDestination = 'home';
-    navBack.textContent = '\u2190 Home';
+    backDestination = "home";
+    navBack.textContent = "← Home";
   }
 
-  if (view !== 'about') {
-    clearTimeout(scrollHideTimer);
-    scrollIndicator.classList.remove('visible');
+  const activeView = document.getElementById(targetViewId);
+  if (activeView) {
+    activeView.scrollTop = 0;
   }
-
-  if (view === 'project' && slug) {
-    renderProject(slug);
-  }
-
-  requestAnimationFrame(() => {
-    const el = document.getElementById(`view-${view}`);
-    if (!el) return;
-    el.classList.add('active');
-    const card = el.querySelector('.about-glass-card');
-    if (card) card.scrollTop = 0;
-  });
 }
 
-window.addEventListener('popstate', e => {
-  const route = e.state ? normalizeRoute(e.state.view, e.state.slug) : parseHashRoute();
-  activateView(route.view, route.slug);
-});
-
-// ─── Project Renderer ──────────────────────────────────────
-
 function renderProject(slug) {
-  const p = PROJECTS[slug];
-  if (!p) return false;
+  const { project, isNda } = getProject(slug);
 
-  const bodyHtml = p.body.map(t => `<p>${t}</p>`).join('');
+  if (!project) {
+    return false;
+  }
 
-  const body2Html = p.body2
-    ? `<div class="about-divider"></div><div class="about-body">${p.body2.map(t => `<p>${t}</p>`).join('')}</div>`
-    : '';
+  const bodyHtml = project.body.map((paragraph) => `<p>${paragraph}</p>`).join("");
+  const body2Html = project.body2
+    ? project.body2.map((paragraph) => `<p>${paragraph}</p>`).join("")
+    : "";
+  const metaHtml = project.meta
+    .map(
+      (item) => `
+        <div class="project-meta-item">
+          <span class="project-meta-label">${item.label}</span>
+          <span class="project-meta-value">${item.value}</span>
+        </div>
+      `
+    )
+    .join("");
 
-  const metaHtml = p.meta.map(m =>
-    `<div class="project-meta-item">
-      <span class="project-meta-label">${m.label}</span>
-      <span class="project-meta-value">${m.value}</span>
-    </div>`
-  ).join('');
+  const ndaBadge = isNda ? `<span class="project-meta-label">Protected Access</span>` : "";
 
-  document.getElementById('projectCard').innerHTML = `
-    <p class="about-eyebrow">${p.eyebrow}</p>
-    <h1 class="about-name">${p.title}</h1>
-    <div class="about-body">${bodyHtml}</div>
-    ${body2Html}
-    <div class="project-meta">${metaHtml}</div>
+  document.getElementById("projectCard").innerHTML = `
+    <div class="project-header">
+      <p class="project-eyebrow">${project.eyebrow}</p>
+      <h2 class="project-title about-name" id="project-title">${project.title}</h2>
+      ${ndaBadge}
+    </div>
+    <div class="project-body project-body-with-meta">
+      <aside class="project-meta project-meta-float">${metaHtml}</aside>
+      ${bodyHtml}
+    </div>
+    ${body2Html ? `<div class="project-body">${body2Html}</div>` : ""}
   `;
 
-  attachSpotlights();
   return true;
 }
 
-// ─── Event Delegation ──────────────────────────────────────
+function renderNdaCards() {
+  const wrap = document.getElementById("ndaProjectsWrap");
+  const grid = document.getElementById("ndaProjectsGrid");
 
-document.addEventListener('click', e => {
-  const navBtn = e.target.closest('[data-nav]');
-  if (navBtn) {
-    navigate(navBtn.dataset.nav);
+  if (!ndaUnlocked) {
+    wrap.hidden = true;
+    grid.innerHTML = "";
     return;
   }
 
-  const projectBtn = e.target.closest('[data-project]');
-  if (projectBtn) {
-    navigate('project', projectBtn.dataset.project);
+  const cardsHtml = Object.values(ndaProjects)
+    .map(
+      (project, index) => `
+        <button class="project-card" data-project="${project.slug}" type="button">
+          <span class="project-index">${String(index + 1).padStart(2, "0")}</span>
+          <h3>${project.title}</h3>
+          <p>${project.summary || "Confidential case study available after protected unlock."}</p>
+          <span class="project-tag">${project.tag || "Protected · Confidential"}</span>
+        </button>
+      `
+    )
+    .join("");
+
+  grid.innerHTML = cardsHtml;
+  wrap.hidden = false;
+}
+
+function b64ToBytes(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return bytes;
+}
+
+function concatBytes(a, b) {
+  const out = new Uint8Array(a.length + b.length);
+  out.set(a, 0);
+  out.set(b, a.length);
+  return out;
+}
+
+async function decryptNdaPayload(password) {
+  if (!window.crypto || !window.crypto.subtle) {
+    throw new Error("crypto-unavailable");
+  }
+
+  const encoder = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(password),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+
+  const salt = b64ToBytes(NDA_ENCRYPTED_PAYLOAD.salt);
+  const iv = b64ToBytes(NDA_ENCRYPTED_PAYLOAD.iv);
+  const ciphertext = b64ToBytes(NDA_ENCRYPTED_PAYLOAD.ciphertext);
+  const tag = b64ToBytes(NDA_ENCRYPTED_PAYLOAD.tag);
+  const data = concatBytes(ciphertext, tag);
+
+  const key = await crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      salt,
+      iterations: NDA_ENCRYPTED_PAYLOAD.iterations,
+      hash: "SHA-256"
+    },
+    keyMaterial,
+    {
+      name: "AES-GCM",
+      length: 256
+    },
+    false,
+    ["decrypt"]
+  );
+
+  const decrypted = await crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv
+    },
+    key,
+    data
+  );
+
+  const json = new TextDecoder().decode(decrypted);
+  const parsed = JSON.parse(json);
+  const projectsBySlug = {};
+
+  (parsed.projects || []).forEach((project) => {
+    projectsBySlug[project.slug] = project;
+  });
+
+  return projectsBySlug;
+}
+
+async function handleNdaUnlockSubmit(event) {
+  event.preventDefault();
+
+  const passwordInput = document.getElementById("ndaPassword");
+  const status = document.getElementById("ndaStatus");
+  const password = passwordInput.value.trim();
+
+  if (!password) {
+    status.textContent = "Enter the access password to unlock private projects.";
     return;
+  }
+
+  status.textContent = "Checking password...";
+
+  try {
+    ndaProjects = await decryptNdaPayload(password);
+    ndaUnlocked = true;
+    renderNdaCards();
+    status.textContent = "Protected projects unlocked for this session.";
+    passwordInput.value = "";
+    document.getElementById("ndaSubmitBtn").textContent = "Protected Unlocked";
+  } catch (error) {
+    if (error && (error.name === "OperationError" || error.name === "InvalidAccessError")) {
+      status.textContent = "Incorrect password. Request access if you need a new one.";
+    } else {
+      status.textContent = "Unlock failed in this browser. Try a modern browser or contact me directly.";
+    }
+    ndaUnlocked = false;
+    ndaProjects = {};
+    renderNdaCards();
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const copyButton = event.target.closest("[data-copy-value]");
+  if (copyButton) {
+    copyValueToClipboard(copyButton);
+    return;
+  }
+
+  const contactCard = event.target.closest(".contact-card[data-open-url]");
+  if (contactCard) {
+    openContactCardLink(contactCard);
+    return;
+  }
+
+  const navButton = event.target.closest("[data-nav]");
+  if (navButton) {
+    navigate(navButton.dataset.nav);
+    return;
+  }
+
+  const projectButton = event.target.closest("[data-project]");
+  if (projectButton) {
+    navigate("project", projectButton.dataset.project);
   }
 });
 
-document.getElementById('navBack').addEventListener('click', () => {
+document.getElementById("navBack").addEventListener("click", () => {
   navigate(backDestination);
 });
 
-// ─── About Scroll Indicator ────────────────────────────────
+document.getElementById("ndaUnlockForm").addEventListener("submit", handleNdaUnlockSubmit);
 
-const aboutCard        = document.querySelector('#view-about .about-glass-card');
-const scrollIndicator  = document.getElementById('aboutScrollIndicator');
-const scrollThumb      = document.getElementById('aboutScrollThumb');
-let scrollHideTimer    = null;
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") {
+    return;
+  }
 
-function updateScrollIndicator() {
-  if (!aboutCard) return;
-  const { scrollTop, scrollHeight, clientHeight } = aboutCard;
-  if (scrollHeight <= clientHeight) return;
+  const contactCard = event.target.closest(".contact-card[data-open-url]");
+  if (!contactCard) {
+    return;
+  }
 
-  const ratio      = clientHeight / scrollHeight;
-  const thumbPct   = ratio * 100;
-  const progress   = scrollTop / (scrollHeight - clientHeight);
-  const thumbTopPct = progress * (100 - thumbPct);
+  event.preventDefault();
+  openContactCardLink(contactCard);
+});
 
-  scrollThumb.style.height = `${thumbPct}%`;
-  scrollThumb.style.top    = `${thumbTopPct}%`;
-
-  scrollIndicator.classList.add('visible');
-  clearTimeout(scrollHideTimer);
-  scrollHideTimer = setTimeout(() => scrollIndicator.classList.remove('visible'), 1500);
-}
-
-if (aboutCard) aboutCard.addEventListener('scroll', updateScrollIndicator);
-
-// ─── Cursor Spotlight ──────────────────────────────────────
-
-const spotlightAttached = new WeakSet();
-
-function attachSpotlights() {
-  document.querySelectorAll('.liquid-glass-card, .about-glass-card, .project-card').forEach(el => {
-    if (spotlightAttached.has(el)) return;
-    spotlightAttached.add(el);
-    el.addEventListener('mousemove', e => {
-      const rect = el.getBoundingClientRect();
-      el.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-      el.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-    });
-  });
-}
-
-// ─── Init ──────────────────────────────────────────────────
+window.addEventListener("popstate", (event) => {
+  const route = event.state
+    ? normalizeRoute(event.state.view, event.state.slug)
+    : parseHashRoute();
+  activateView(route.view, route.slug);
+});
 
 const initialRoute = parseHashRoute();
-history.replaceState(initialRoute, '', makeHash(initialRoute.view, initialRoute.slug));
+history.replaceState(initialRoute, "", makeHash(initialRoute.view, initialRoute.slug));
 activateView(initialRoute.view, initialRoute.slug);
-attachSpotlights();
+renderNdaCards();
+
+async function copyValueToClipboard(button) {
+  const value = button.dataset.copyValue;
+  const card = button.closest(".contact-card");
+  const status = card ? card.querySelector(".contact-copy-status") : null;
+  if (!status || !value) return;
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const temporaryInput = document.createElement("input");
+      temporaryInput.value = value;
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(temporaryInput);
+    }
+
+    status.textContent = "Copied to clipboard.";
+  } catch (_error) {
+    status.textContent = "Could not copy automatically. Please copy manually.";
+  }
+}
+
+function openContactCardLink(card) {
+  const url = card.dataset.openUrl;
+  const target = card.dataset.openTarget;
+
+  if (!url) {
+    return;
+  }
+
+  if (target === "_blank") {
+    window.open(url, "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  window.location.href = url;
+}
