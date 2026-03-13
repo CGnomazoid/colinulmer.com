@@ -14,42 +14,42 @@ const PROJECTS = {
     ],
     gallery: [
       {
-        src: "assets/images/elementa/elementa-1.jpeg",
+        src: "assets/images/elementa/elementa-1.webp",
         alt: "Elementa dining theater interior at The Gallery",
         caption: "The Gallery theater interior"
       },
       {
-        src: "assets/images/elementa/elementa-2.jpeg",
+        src: "assets/images/elementa/elementa-2.webp",
         alt: "Projection-mapped sculptural element",
         caption: "Projection-mapped sculptural element"
       },
       {
-        src: "assets/images/elementa/elementa-3.jpeg",
+        src: "assets/images/elementa/elementa-3.webp",
         alt: "The Gallery Theater during Elementa's 'The Aether' course.",
         caption: "The Gallery Theater during Elementa's 'The Aether' course."
       },
       {
-        src: "assets/images/elementa/IMG_3321.jpeg",
+        src: "assets/images/elementa/IMG_3321.webp",
         alt: "Elementa guest seating and projection design",
         caption: "Our mockup bay for the projection mapped tables, where we designed and tested the interactive table system as well as one wall."
       },
       {
-        src: "assets/images/elementa/IMG_3437.PNG",
+        src: "assets/images/elementa/IMG_3437.webp",
         alt: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)",
         caption: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)"
       },
       {
-        src: "assets/images/elementa/NorthWest_Render04.1062.png",
+        src: "assets/images/elementa/NorthWest_Render04.1062.webp",
         alt: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)",
         caption: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)"
       },
       {
-        src: "assets/images/elementa/IMG_1825.jpeg",
+        src: "assets/images/elementa/IMG_1825.webp",
         alt: "Testing tabletop 3d printed sculpture, seeing how tall we could make it. (3D printed and assembled by me)",
         caption: "Testing tabletop 3d printed sculpture, seeing how tall we could make it. (3D printed and assembled by me)"
       },
       {
-        src: "assets/images/elementa/IMG_2322.jpeg",
+        src: "assets/images/elementa/IMG_2322.webp",
         alt: "Testing projection mapping content on the tabletop sculpture.",
         caption: "Testing projection mapping content on the tabletop sculpture."
       },
@@ -80,12 +80,12 @@ const PROJECTS = {
     ],
     gallery: [
       {
-        src: "assets/images/horizon-lounge/DD59064C-944D-4FE6-BB43-5C34969BDDC3 Large.jpeg",
+        src: "assets/images/horizon-lounge/DD59064C-944D-4FE6-BB43-5C34969BDDC3 Large.webp",
         alt: "SuperBowl Week look for the Horizon Lounge miniature skyline installation at The Gallery",
         caption: "SuperBowl Week look for the Horizon Lounge miniature skyline installation at The Gallery"
       },
       {
-        src: "assets/images/horizon-lounge/IMG_1381 Large.jpeg",
+        src: "assets/images/horizon-lounge/IMG_1381 Large.webp",
         alt: "Skyline Bar comes alive at night",
         caption: "Skyline Bar comes alive at night"
       },
@@ -95,17 +95,17 @@ const PROJECTS = {
         caption: "Secondary 'mini-city' installation. 3D printed facade over an 86in TV with matching content."
       },
       {
-        src: "assets/images/horizon-lounge/IMG_0667.jpeg",
+        src: "assets/images/horizon-lounge/IMG_0667.webp",
         alt: "3d Printed 'mini-city' for Horizon Lounge",
         caption: "3d Printed 'mini-city' for Horizon Lounge."
       },
       {
-        src: "assets/images/horizon-lounge/IMG_1421.jpeg",
+        src: "assets/images/horizon-lounge/IMG_1421.webp",
         alt: "First test stand-up of one corner of the Horizon Lounge miniature city, full painted.",
         caption: "First test stand-up of one corner of the Horizon Lounge miniature city, full painted."
       },
       {
-        src: "assets/images/horizon-lounge/Screenshot 2024-03-06 at 2.47.59\u202fPM.png",
+        src: "assets/images/horizon-lounge/Screenshot 2024-03-06 at 2.47.59\u202fPM.webp",
         alt: "3D render of one corner of the miniature city model in AutoDesk Maya (designed and modelled by me)",
         caption: "3D render of one corner of the miniature city model in AutoDesk Maya (designed and modelled by me)"
       }
