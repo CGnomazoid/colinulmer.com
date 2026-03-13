@@ -22,5 +22,16 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
-            **/CLAUDE.md
+            **/.DS_Store
+            **/.aider*
+            **/.claude/**
             **/.github/**
+            **/AGENTS.md
+            **/CLAUDE.md
+            **/README.md
+            **/package-lock.json
+            **/package.json
+            **/playwright.config.js
+            **/tests/**
+            **/test-results/**
+            **/scripts/**
