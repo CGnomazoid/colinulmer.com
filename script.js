@@ -281,7 +281,7 @@ function renderProject(slug) {
             const caption = typeof image === "string" ? "" : image.caption || "";
 
             return `
-              <figure class="project-gallery-item">
+              <figure class="project-gallery-item${isVideo ? " project-gallery-item-video" : ""}">
                 ${
                   isVideo
                     ? `
