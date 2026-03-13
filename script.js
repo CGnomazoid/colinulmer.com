@@ -55,7 +55,7 @@ const PROJECTS = {
       },
       {
         type: "video",
-        src: "assets/images/elementa/IMG_0214.MOV",
+        src: "assets/images/elementa/IMG_0214.mp4",
         caption: "Testing various potential looks for the tabletop projection mapped sculpture."
       }
     ],
