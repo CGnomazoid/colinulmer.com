@@ -619,6 +619,65 @@ textarea {
   display: block;
 }
 
+.project-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.project-gallery-item {
+  position: relative;
+  margin: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.project-gallery-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transform: scale(1);
+  transition: transform 260ms ease;
+}
+
+.project-gallery-item:hover .project-gallery-media,
+.project-gallery-item:focus-within .project-gallery-media {
+  transform: scale(1.06);
+}
+
+.project-gallery-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 227, 0.95);
+  background: linear-gradient(
+    to top,
+    rgba(8, 12, 18, 0.92),
+    rgba(8, 12, 18, 0.7) 55%,
+    rgba(8, 12, 18, 0)
+  );
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 220ms ease, transform 220ms ease;
+  pointer-events: none;
+}
+
+.project-gallery-item:hover .project-gallery-caption,
+.project-gallery-item:focus-within .project-gallery-caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .project-meta {
   display: grid;
   gap: 0.85rem;
@@ -696,6 +755,10 @@ textarea {
   .story-grid,
   .project-header {
     grid-template-columns: 1fr;
+  }
+
+  .project-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .project-meta-float {
@@ -788,6 +851,11 @@ textarea {
   .nda-panel,
   .project-meta {
     border-radius: 20px;
+  }
+
+  .project-gallery {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
   .project-card {

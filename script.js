@@ -12,6 +12,53 @@ const PROJECTS = {
     body2: [
       "As <strong>Technical Director</strong>, I was responsible for all show and technical systems in the building - from hardware maintenance and software upkeep to overseeing new media content production and seasonal updates."
     ],
+    gallery: [
+      {
+        src: "assets/images/elementa/elementa-1.jpeg",
+        alt: "Elementa dining theater interior at The Gallery",
+        caption: "The Gallery theater interior"
+      },
+      {
+        src: "assets/images/elementa/elementa-2.jpeg",
+        alt: "Projection-mapped sculptural element",
+        caption: "Projection-mapped sculptural element"
+      },
+      {
+        src: "assets/images/elementa/elementa-3.jpeg",
+        alt: "The Gallery Theater during Elementa's 'The Aether' course.",
+        caption: "The Gallery Theater during Elementa's 'The Aether' course."
+      },
+      {
+        src: "assets/images/elementa/IMG_3321.jpeg",
+        alt: "Elementa guest seating and projection design",
+        caption: "Our mockup bay for the projection mapped tables, where we designed and tested the interactive table system as well as one wall."
+      },
+      {
+        src: "assets/images/elementa/IMG_3437.PNG",
+        alt: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)",
+        caption: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)"
+      },
+      {
+        src: "assets/images/elementa/NorthWest_Render04.1062.png",
+        alt: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)",
+        caption: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)"
+      },
+      {
+        src: "assets/images/elementa/IMG_1825.jpeg",
+        alt: "Testing tabletop 3d printed sculpture, seeing how tall we could make it. (3D printed and assembled by me)",
+        caption: "Testing tabletop 3d printed sculpture, seeing how tall we could make it. (3D printed and assembled by me)"
+      },
+      {
+        src: "assets/images/elementa/IMG_2322.jpeg",
+        alt: "Testing projection mapping content on the tabletop sculpture.",
+        caption: "Testing projection mapping content on the tabletop sculpture."
+      },
+      {
+        type: "video",
+        src: "assets/images/elementa/IMG_0214.MOV",
+        caption: "Testing various potential looks for the tabletop projection mapped sculpture."
+      }
+    ],
     meta: [
       { label: "Role", value: "Technical Director" },
       { label: "Opened", value: "January 2025" },
@@ -26,10 +73,42 @@ const PROJECTS = {
     body: [
       "The <strong>Horizon Lounge</strong> is the bar and restaurant space within <strong>The Gallery</strong> in downtown Los Angeles. The concept: a living, breathing miniature version of the Downtown LA skyline with projection mapping and miniature screens in the windows to make it come alive.",
       "Alongside another artist, I designed and modeled <strong>52 unique miniature building facades</strong> that were 3D printed in-house at our shop in Burbank, California. The assembly structure was engineered to allow individual facades to be removed easily for repairs and seasonal updates.",
-      "The cityscape is updated seasonally. For <strong>Valentine's Day 2025</strong>, the city was mapped to show hearts and candy with a warm sunset filling the skyline behind it."
+      "The cityscape is updated seasonally. For <strong>Valentine's Day 2025</strong>, the city was mapped to show hearts and candy with a warm sunset filling the skyline behind it. As you can see below the night of the SuperBowl the miniature town came alive with football fever, showing team colors and logos on the buildings and in the windows."
     ],
     body2: [
       "As <strong>Technical Director</strong>, I oversaw the production and installation of all immersive elements in the space, as well as ongoing maintenance of the projection systems and the creation of new seasonal content."
+    ],
+    gallery: [
+      {
+        src: "assets/images/horizon-lounge/DD59064C-944D-4FE6-BB43-5C34969BDDC3 Large.jpeg",
+        alt: "SuperBowl Week look for the Horizon Lounge miniature skyline installation at The Gallery",
+        caption: "SuperBowl Week look for the Horizon Lounge miniature skyline installation at The Gallery"
+      },
+      {
+        src: "assets/images/horizon-lounge/IMG_1381 Large.jpeg",
+        alt: "Skyline Bar comes alive at night",
+        caption: "Skyline Bar comes alive at night"
+      },
+      {
+        type: "video",
+        src: "assets/images/horizon-lounge/horizon-shadowbox-vid.mp4",
+        caption: "Secondary 'mini-city' installation. 3D printed facade over an 86in TV with matching content."
+      },
+      {
+        src: "assets/images/horizon-lounge/IMG_0667.jpeg",
+        alt: "3d Printed 'mini-city' for Horizon Lounge",
+        caption: "3d Printed 'mini-city' for Horizon Lounge."
+      },
+      {
+        src: "assets/images/horizon-lounge/IMG_1421.jpeg",
+        alt: "First test stand-up of one corner of the Horizon Lounge miniature city, full painted.",
+        caption: "First test stand-up of one corner of the Horizon Lounge miniature city, full painted."
+      },
+      {
+        src: "assets/images/horizon-lounge/Screenshot 2024-03-06 at 2.47.59\u202fPM.png",
+        alt: "3D render of one corner of the miniature city model in AutoDesk Maya (designed and modelled by me)",
+        caption: "3D render of one corner of the miniature city model in AutoDesk Maya (designed and modelled by me)"
+      }
     ],
     meta: [
       { label: "Role", value: "Technical Director" },
@@ -188,6 +267,53 @@ function renderProject(slug) {
     .join("");
 
   const ndaBadge = isNda ? `<span class="project-meta-label">Protected Access</span>` : "";
+  const galleryHtml = Array.isArray(project.gallery) && project.gallery.length
+    ? `
+      <section class="project-gallery" aria-label="${project.title} gallery">
+        ${project.gallery
+          .map((image, index) => {
+            const src = typeof image === "string" ? image : image.src;
+            const isVideo = typeof image !== "string" && image.type === "video";
+            const alt =
+              typeof image === "string"
+                ? `${project.title} image ${index + 1}`
+                : image.alt || `${project.title} image ${index + 1}`;
+            const caption = typeof image === "string" ? "" : image.caption || "";
+
+            return `
+              <figure class="project-gallery-item">
+                ${
+                  isVideo
+                    ? `
+                      <video
+                        class="project-gallery-media"
+                        src="${src}"
+                        autoplay
+                        muted
+                        loop
+                        playsinline
+                        preload="metadata"
+                        aria-label="${project.title} video ${index + 1}"
+                      ></video>
+                    `
+                    : `
+                      <img
+                        class="project-gallery-media"
+                        src="${src}"
+                        alt="${alt}"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    `
+                }
+                ${caption ? `<figcaption class="project-gallery-caption">${caption}</figcaption>` : ""}
+              </figure>
+            `;
+          })
+          .join("")}
+      </section>
+    `
+    : "";
 
   document.getElementById("projectCard").innerHTML = `
     <div class="project-header">
@@ -199,6 +325,7 @@ function renderProject(slug) {
       <aside class="project-meta project-meta-float">${metaHtml}</aside>
       ${bodyHtml}
     </div>
+    ${galleryHtml}
     ${body2Html ? `<div class="project-body">${body2Html}</div>` : ""}
   `;
 
