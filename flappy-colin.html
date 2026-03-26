@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flappy-Colin</title>
+  <meta
+    name="description"
+    content="A weird little arcade page where Colin attempts to flap past deadlines, scope creep, and immersive chaos."
+  />
+  <link rel="icon" href="assets/favicons/cu-dotcom-fav.jpeg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="flappy-colin.css" />
+</head>
+<body>
+  <div class="fc-bg" aria-hidden="true">
+    <video
+      class="fc-bg-video"
+      src="assets/videos/CU-DotCom-Splash-TMed.mp4"
+      poster="assets/videos/StillFrame.webp"
+      autoplay
+      muted
+      loop
+      playsinline
+    ></video>
+    <div class="fc-bg-overlay"></div>
+    <div class="fc-bg-grid"></div>
+    <div class="fc-orb fc-orb-a"></div>
+    <div class="fc-orb fc-orb-b"></div>
+  </div>
+
+  <main class="fc-shell">
+    <header class="fc-header glass">
+      <div class="fc-header-brand">
+        <span class="fc-header-badge">Arcade Mode</span>
+        <h1>Flappy-Colin</h1>
+      </div>
+      <div class="fc-chip-row" aria-label="Page actions">
+        <a class="fc-chip" href="./">Back To Reality</a>
+      </div>
+    </header>
+
+    <section class="fc-stage-wrap glass">
+      <div class="fc-stage" id="gameStage">
+        <canvas id="gameCanvas" width="1400" height="960" aria-label="Flappy-Colin game area"></canvas>
+        <div class="fc-scoreboard" aria-label="Scoreboard">
+          <div class="fc-stat">
+            <span class="fc-stat-label">Deliverables</span>
+            <strong id="scoreValue">0</strong>
+          </div>
+          <div class="fc-stat">
+            <span class="fc-stat-label">Best Run</span>
+            <strong id="bestValue">0</strong>
+          </div>
+          <div class="fc-stat">
+            <span class="fc-stat-label">Status</span>
+            <strong id="statusValue">Warming up</strong>
+          </div>
+        </div>
+        <button class="fc-audio-toggle" id="muteButton" type="button" aria-label="Mute sound effects" aria-pressed="false">
+          <svg class="fc-audio-icon fc-audio-icon-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 14h4l5 4V6L8 10H4z"></path>
+            <path d="M16 9a5 5 0 0 1 0 6"></path>
+            <path d="M18.5 6.5a8.5 8.5 0 0 1 0 11"></path>
+          </svg>
+          <svg class="fc-audio-icon fc-audio-icon-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 14h4l5 4V6L8 10H4z"></path>
+            <path d="M16 8l4 8"></path>
+            <path d="M20 8l-4 8"></path>
+          </svg>
+        </button>
+        <p class="fc-help" id="gameHelp">Press <kbd>Space</kbd>, click, or tap to flap. Press <kbd>R</kbd> to restart.</p>
+
+        <div class="fc-overlay fc-start" id="startOverlay">
+          <div class="fc-overlay-card">
+            <p class="fc-overlay-kicker">Pre-Production Chaos</p>
+            <h2>Flap Colin Into The Absurd</h2>
+            <p>
+              Dodge floating production disasters and keep momentum alive.
+              The player sprite is now your actual floating head, which feels correct in an alarming way.
+            </p>
+            <button class="fc-button" id="startButton" type="button">Launch Run</button>
+          </div>
+        </div>
+
+        <div class="fc-overlay fc-hidden" id="gameOverOverlay">
+          <div class="fc-overlay-card">
+            <p class="fc-overlay-kicker">Postmortem</p>
+            <h2 id="gameOverTitle">You hit a note from the client.</h2>
+            <p id="gameOverSummary">One more pass and it ships.</p>
+            <button class="fc-button" id="restartButton" type="button">Try Again</button>
+            <a class="fc-overlay-link" id="scoreEmailLink" href="mailto:me@colinulmer.com">Email Colin My Score</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="flappy-colin.js"></script>
+</body>
+</html>

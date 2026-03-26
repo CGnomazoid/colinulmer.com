@@ -75,3 +75,31 @@ test('nda data is not exposed in DOM or script payload', async ({ page }) => {
   expect(html).not.toContain('expressions-of-america');
   expect(html).not.toContain('wondrous-journeys');
 });
+
+test('flappy-colin page loads as a separate hidden page', async ({ page }) => {
+  await page.goto('/flappy-colin.html');
+
+  await expect(page).toHaveTitle('Flappy-Colin');
+  await expect(page.getByRole('heading', { name: 'Flappy-Colin' })).toBeVisible();
+  await expect(page.locator('#gameCanvas')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Launch Run' })).toBeVisible();
+});
+
+test('flappy-colin fits a phone-sized viewport without page scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/flappy-colin.html');
+
+  const layout = await page.evaluate(() => {
+    const score = document.querySelector('.fc-scoreboard').getBoundingClientRect();
+    const mute = document.querySelector('#muteButton').getBoundingClientRect();
+    return {
+      bodyScrollHeight: document.body.scrollHeight,
+      bodyClientHeight: document.body.clientHeight,
+      scoreRight: score.right,
+      muteLeft: mute.left
+    };
+  });
+
+  expect(layout.bodyScrollHeight).toBe(layout.bodyClientHeight);
+  expect(layout.scoreRight).toBeLessThanOrEqual(layout.muteLeft - 8);
+});
