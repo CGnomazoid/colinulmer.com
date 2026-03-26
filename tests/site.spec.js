@@ -80,9 +80,9 @@ test('flappy-colin page loads as a separate hidden page', async ({ page }) => {
   await page.goto('/flappy-colin.html');
 
   await expect(page).toHaveTitle('Flappy-Colin');
-  await expect(page.getByRole('heading', { name: 'Flappy-Colin' })).toBeVisible();
   await expect(page.locator('#gameCanvas')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Launch Run' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back To My Site' })).toBeVisible();
 });
 
 test('flappy-colin fits a phone-sized viewport without page scrolling', async ({ page }) => {
