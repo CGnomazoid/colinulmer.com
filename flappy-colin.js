@@ -21,7 +21,10 @@ const BUILDING_IMAGE_PATHS = [
   "assets/images/flappy-colin-buildings/03.webp",
   "assets/images/flappy-colin-buildings/04.webp",
   "assets/images/flappy-colin-buildings/05.webp",
-  "assets/images/flappy-colin-buildings/06.webp"
+  "assets/images/flappy-colin-buildings/06.webp",
+  "assets/images/flappy-colin-buildings/07.webp",
+  "assets/images/flappy-colin-buildings/08.webp",
+  "assets/images/flappy-colin-buildings/09.webp"
 ];
 const LOCAL_STORAGE_KEY = "flappy-colin-best-score";
 const STATUS_LINES = [
