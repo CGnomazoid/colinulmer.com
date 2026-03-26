@@ -12,17 +12,17 @@ const muteButton = document.getElementById("muteButton");
 const scoreEmailLink = document.getElementById("scoreEmailLink");
 const gameHelp = document.getElementById("gameHelp");
 
-const FACE_IMAGE_PATH = "assets/images/flappy-colin-face.webp";
+const FACE_IMAGE_PATH = "../assets/images/flappy-colin-face.webp";
 const BUILDING_IMAGE_PATHS = [
-  "assets/images/flappy-colin-buildings/01.webp",
-  "assets/images/flappy-colin-buildings/02.webp",
-  "assets/images/flappy-colin-buildings/03.webp",
-  "assets/images/flappy-colin-buildings/04.webp",
-  "assets/images/flappy-colin-buildings/05.webp",
-  "assets/images/flappy-colin-buildings/06.webp",
-  "assets/images/flappy-colin-buildings/07.webp",
-  "assets/images/flappy-colin-buildings/08.webp",
-  "assets/images/flappy-colin-buildings/09.webp"
+  "../assets/images/flappy-colin-buildings/01.webp",
+  "../assets/images/flappy-colin-buildings/02.webp",
+  "../assets/images/flappy-colin-buildings/03.webp",
+  "../assets/images/flappy-colin-buildings/04.webp",
+  "../assets/images/flappy-colin-buildings/05.webp",
+  "../assets/images/flappy-colin-buildings/06.webp",
+  "../assets/images/flappy-colin-buildings/07.webp",
+  "../assets/images/flappy-colin-buildings/08.webp",
+  "../assets/images/flappy-colin-buildings/09.webp"
 ];
 const LOCAL_STORAGE_KEY = "flappy-colin-best-score";
 const GAME_WIDTH = 1400;

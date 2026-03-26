@@ -77,7 +77,7 @@ test('nda data is not exposed in DOM or script payload', async ({ page }) => {
 });
 
 test('flappy-colin page loads as a separate hidden page', async ({ page }) => {
-  await page.goto('/flappy-colin.html');
+  await page.goto('/flappy-colin');
 
   await expect(page).toHaveTitle('Flappy-Colin');
   await expect(page.locator('#gameCanvas')).toBeVisible();
@@ -87,7 +87,7 @@ test('flappy-colin page loads as a separate hidden page', async ({ page }) => {
 
 test('flappy-colin fits a phone-sized viewport without page scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/flappy-colin.html');
+  await page.goto('/flappy-colin');
 
   const layout = await page.evaluate(() => {
     const score = document.querySelector('.fc-scoreboard').getBoundingClientRect();
