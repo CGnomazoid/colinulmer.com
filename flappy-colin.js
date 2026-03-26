@@ -7,9 +7,7 @@ const startButton = document.getElementById("startButton");
 const restartButton = document.getElementById("restartButton");
 const scoreValue = document.getElementById("scoreValue");
 const bestValue = document.getElementById("bestValue");
-const statusValue = document.getElementById("statusValue");
 const gameOverTitle = document.getElementById("gameOverTitle");
-const gameOverSummary = document.getElementById("gameOverSummary");
 const muteButton = document.getElementById("muteButton");
 const scoreEmailLink = document.getElementById("scoreEmailLink");
 const gameHelp = document.getElementById("gameHelp");
@@ -21,16 +19,12 @@ const BUILDING_IMAGE_PATHS = [
   "assets/images/flappy-colin-buildings/03.webp",
   "assets/images/flappy-colin-buildings/04.webp",
   "assets/images/flappy-colin-buildings/05.webp",
-  "assets/images/flappy-colin-buildings/06.webp"
+  "assets/images/flappy-colin-buildings/06.webp",
+  "assets/images/flappy-colin-buildings/07.webp",
+  "assets/images/flappy-colin-buildings/08.webp",
+  "assets/images/flappy-colin-buildings/09.webp"
 ];
 const LOCAL_STORAGE_KEY = "flappy-colin-best-score";
-const STATUS_LINES = [
-  "Blocking out the run",
-  "In production",
-  "Show control is stable",
-  "Somehow ahead of schedule",
-  "Absolutely flying"
-];
 const GAME_WIDTH = 1400;
 const GAME_HEIGHT = 960;
 const GROUND_HEIGHT = 96;
@@ -134,11 +128,10 @@ function resetGame() {
 
   scoreValue.textContent = "0";
   bestValue.textContent = String(bestScore);
-  statusValue.textContent = "Warming up";
   gameOverOverlay.classList.add("fc-hidden");
   startOverlay.classList.remove("fc-hidden");
   gameHelp.innerHTML = prefersCoarsePointer
-    ? "Tap anywhere to flap. Tap <kbd>Try Again</kbd> after a crash."
+    ? "Tap anywhere to flap. Tap <kbd>Play Again</kbd> after a crash."
     : "Press <kbd>Space</kbd>, click, or tap to flap. Press <kbd>R</kbd> to restart.";
   gameHelp.classList.remove("fc-help-hidden");
   updateScoreEmailLink();
@@ -152,7 +145,6 @@ function startGame() {
   hasStarted = true;
   startOverlay.classList.add("fc-hidden");
   gameHelp.classList.add("fc-help-hidden");
-  statusValue.textContent = STATUS_LINES[0];
   flap();
 }
 
@@ -237,7 +229,6 @@ function updatePipes(timestamp) {
       pipe.passed = true;
       score += 1;
       scoreValue.textContent = String(score);
-      statusValue.textContent = STATUS_LINES[Math.min(STATUS_LINES.length - 1, Math.floor(score / 3))];
       gameState.pipeSpeed = Math.min(6.6, 4.6 + score * 0.045);
       gameState.spawnInterval = Math.max(1080, 1500 - score * 18);
       spawnBurst(pipe.x + pipe.width / 2, pipe.gapY + pipe.gapHeight / 2, 10, "rgba(246, 179, 108, 0.66)");
@@ -271,7 +262,6 @@ function triggerGameOver(reason) {
 
   gameOver = true;
   hasStarted = false;
-  statusValue.textContent = "Needs another pass";
 
   if (score > bestScore) {
     bestScore = score;
@@ -279,14 +269,7 @@ function triggerGameOver(reason) {
     bestValue.textContent = String(bestScore);
   }
 
-  const summaries = [
-    `You shipped ${score} deliverable${score === 1 ? "" : "s"} before impact.`,
-    "The timeline slipped, but the vibe remained excellent.",
-    "The next run probably just needs fewer client notes."
-  ];
-
-  gameOverTitle.textContent = reason;
-  gameOverSummary.textContent = summaries[Math.min(summaries.length - 1, Math.floor(score / 4))];
+  gameOverTitle.textContent = "Perhaps you don't have what it takes to be me, so maybe I should join your team?";
   updateScoreEmailLink();
   gameOverOverlay.classList.remove("fc-hidden");
   spawnBurst(gameState.bird.x, gameState.bird.y, 20, "rgba(255, 141, 116, 0.78)");
@@ -306,7 +289,7 @@ function updateBird() {
 
   if (bird.y + bird.radius >= GAME_HEIGHT - GROUND_HEIGHT - 8) {
     bird.y = GAME_HEIGHT - GROUND_HEIGHT - 8 - bird.radius;
-    triggerGameOver("Colin face-planted into the venue floor.");
+    triggerGameOver("Colin touched down a little early.");
   }
 
   if (bird.y - bird.radius <= 0) {
@@ -326,7 +309,7 @@ function update(timestamp) {
   updatePipes(timestamp);
 
   if (gameState.pipes.some(intersectsPipe)) {
-    triggerGameOver("You were defeated by beautifully presented scope creep.");
+    triggerGameOver("A building got in the way of greatness.");
   }
 }
 
@@ -491,14 +474,6 @@ function drawHud() {
   if (hasStarted || gameOver) {
     return;
   }
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(245, 239, 227, 0.9)";
-  ctx.font = "700 58px Cormorant Garamond";
-  ctx.fillText("Tap To Flap", GAME_WIDTH / 2, GAME_HEIGHT * 0.24);
-  ctx.font = "700 24px Montserrat";
-  ctx.fillStyle = "rgba(245, 239, 227, 0.65)";
-  ctx.fillText("No stakeholders were harmed in the making of this prototype.", GAME_WIDTH / 2, GAME_HEIGHT * 0.24 + 42);
 }
 
 function render(timestamp) {
