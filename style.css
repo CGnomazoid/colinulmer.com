@@ -16,6 +16,7 @@
   --accent-soft: rgba(246, 179, 108, 0.16);
   --shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
   --radius-panel: 32px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
   --spacing-xs: 0.75rem;
   --spacing-sm: 1rem;
@@ -565,14 +566,6 @@ textarea {
   outline: none;
 }
 
-.contact-value {
-  font-family: var(--font-display);
-  font-size: clamp(1.1rem, 2.2vw, 1.55rem);
-  line-height: 1.2;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
 
 .contact-card-actions {
   display: flex;

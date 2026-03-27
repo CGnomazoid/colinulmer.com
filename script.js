@@ -318,7 +318,7 @@ function renderProject(slug) {
   document.getElementById("projectCard").innerHTML = `
     <div class="project-header">
       <p class="project-eyebrow">${project.eyebrow}</p>
-      <h2 class="project-title about-name" id="project-title">${project.title}</h2>
+      <h2 class="project-title" id="project-title">${project.title}</h2>
       ${ndaBadge}
     </div>
     <div class="project-body project-body-with-meta">
@@ -473,12 +473,6 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const contactCard = event.target.closest(".contact-card[data-open-url]");
-  if (contactCard) {
-    openContactCardLink(contactCard);
-    return;
-  }
-
   const navButton = event.target.closest("[data-nav]");
   if (navButton) {
     navigate(navButton.dataset.nav);
@@ -497,19 +491,6 @@ document.getElementById("navBack").addEventListener("click", () => {
 
 document.getElementById("ndaUnlockForm").addEventListener("submit", handleNdaUnlockSubmit);
 
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "Enter" && event.key !== " ") {
-    return;
-  }
-
-  const contactCard = event.target.closest(".contact-card[data-open-url]");
-  if (!contactCard) {
-    return;
-  }
-
-  event.preventDefault();
-  openContactCardLink(contactCard);
-});
 
 window.addEventListener("popstate", (event) => {
   const route = event.state
@@ -545,20 +526,4 @@ async function copyValueToClipboard(button) {
   } catch (_error) {
     status.textContent = "Could not copy automatically. Please copy manually.";
   }
-}
-
-function openContactCardLink(card) {
-  const url = card.dataset.openUrl;
-  const target = card.dataset.openTarget;
-
-  if (!url) {
-    return;
-  }
-
-  if (target === "_blank") {
-    window.open(url, "_blank", "noopener,noreferrer");
-    return;
-  }
-
-  window.location.href = url;
 }
