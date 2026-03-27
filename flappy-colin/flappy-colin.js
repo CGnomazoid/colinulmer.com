@@ -25,12 +25,62 @@ const BUILDING_IMAGE_PATHS = [
   "../assets/images/flappy-colin-buildings/09.webp"
 ];
 const LOCAL_STORAGE_KEY = "flappy-colin-best-score";
-const GAME_WIDTH = 1400;
-const GAME_HEIGHT = 960;
-const GROUND_HEIGHT = 96;
+const LANDSCAPE_VIEWPORT = {
+  width: 1400,
+  height: 960,
+  groundHeight: 96,
+  birdX: 320,
+  birdRadius: 35.7,
+  gravity: 0.46,
+  flapPower: -10.5,
+  pipeSpeed: 4.6,
+  maxPipeSpeed: 6.6,
+  spawnInterval: 1500,
+  minSpawnInterval: 1080,
+  pipeWidthMin: 112,
+  pipeWidthMax: 133,
+  gapRange: {
+    easyMin: 220,
+    easyMax: 280,
+    hardMin: 165,
+    hardMax: 220
+  }
+};
+const PORTRAIT_VIEWPORT = {
+  width: 900,
+  height: 1280,
+  groundHeight: 112,
+  birdX: 214,
+  birdRadius: 34,
+  gravity: 0.52,
+  flapPower: -11.7,
+  pipeSpeed: 3.9,
+  maxPipeSpeed: 5.7,
+  spawnInterval: 1650,
+  minSpawnInterval: 1200,
+  pipeWidthMin: 90,
+  pipeWidthMax: 108,
+  gapRange: {
+    easyMin: 255,
+    easyMax: 330,
+    hardMin: 205,
+    hardMax: 270
+  }
+};
 
-canvas.width = GAME_WIDTH;
-canvas.height = GAME_HEIGHT;
+let gameWidth = LANDSCAPE_VIEWPORT.width;
+let gameHeight = LANDSCAPE_VIEWPORT.height;
+let groundHeight = LANDSCAPE_VIEWPORT.groundHeight;
+let stageWidth = LANDSCAPE_VIEWPORT.width;
+let stageHeight = LANDSCAPE_VIEWPORT.height;
+let viewportScale = 1;
+let viewportOffsetX = 0;
+let viewportOffsetY = 0;
+let viewportMode = "landscape";
+let viewportConfig = LANDSCAPE_VIEWPORT;
+
+canvas.width = stageWidth;
+canvas.height = stageHeight;
 
 const faceImage = new Image();
 faceImage.src = FACE_IMAGE_PATH;
@@ -50,26 +100,21 @@ let bestScore = Number(window.localStorage.getItem(LOCAL_STORAGE_KEY) || 0);
 
 const gameState = {
   bird: {
-    x: 320,
-    y: GAME_HEIGHT * 0.42,
-    radius: 35.7,
+    x: LANDSCAPE_VIEWPORT.birdX,
+    y: LANDSCAPE_VIEWPORT.height * 0.42,
+    radius: LANDSCAPE_VIEWPORT.birdRadius,
     velocity: 0,
-    gravity: 0.46,
-    flapPower: -10.5,
+    gravity: LANDSCAPE_VIEWPORT.gravity,
+    flapPower: LANDSCAPE_VIEWPORT.flapPower,
     tilt: 0
   },
   pipes: [],
   particles: [],
   skyline: [],
-  pipeSpeed: 4.6,
-  spawnInterval: 1500,
+  pipeSpeed: LANDSCAPE_VIEWPORT.pipeSpeed,
+  spawnInterval: LANDSCAPE_VIEWPORT.spawnInterval,
   lastPipeAt: 0,
-  gapRange: {
-    easyMin: 220,
-    easyMax: 280,
-    hardMin: 165,
-    hardMax: 220
-  }
+  gapRange: { ...LANDSCAPE_VIEWPORT.gapRange }
 };
 
 const audioCtx = window.AudioContext ? new window.AudioContext() : null;
@@ -83,31 +128,55 @@ function resizeCanvas() {
   const stage = document.getElementById("gameStage");
   const rect = stage.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  displayScaleX = rect.width / GAME_WIDTH;
-  displayScaleY = rect.height / GAME_HEIGHT;
+  const nextMode = rect.height > rect.width ? "portrait" : "landscape";
+  const modeChanged = nextMode !== viewportMode;
+
+  viewportMode = nextMode;
+  viewportConfig = nextMode === "portrait" ? PORTRAIT_VIEWPORT : LANDSCAPE_VIEWPORT;
+  gameWidth = viewportConfig.width;
+  gameHeight = viewportConfig.height;
+  groundHeight = viewportConfig.groundHeight;
+  stageWidth = rect.width;
+  stageHeight = rect.height;
+  viewportScale = Math.min(rect.width / gameWidth, rect.height / gameHeight);
+  viewportOffsetX = (rect.width - gameWidth * viewportScale) / 2;
+  viewportOffsetY = (rect.height - gameHeight * viewportScale) / 2;
+  displayScaleX = viewportScale;
+  displayScaleY = viewportScale;
 
   canvas.style.width = `${rect.width}px`;
   canvas.style.height = `${rect.height}px`;
 
-  canvas.width = Math.round(GAME_WIDTH * dpr);
-  canvas.height = Math.round(GAME_HEIGHT * dpr);
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  if (modeChanged || gameState.skyline.length === 0) {
+    syncViewportState();
+  }
+}
+
+function syncViewportState() {
+  createSkyline();
+  resetGame();
 }
 
 function createSkyline() {
   gameState.skyline = [];
   let x = 0;
+  const widthScale = gameWidth / LANDSCAPE_VIEWPORT.width;
+  const heightScale = gameHeight / LANDSCAPE_VIEWPORT.height;
 
-  while (x < GAME_WIDTH + 160) {
-    const width = randomBetween(60, 130);
-    const height = randomBetween(120, 340);
+  while (x < gameWidth + 160 * widthScale) {
+    const width = randomBetween(60, 130) * widthScale;
+    const height = randomBetween(120, 340) * heightScale;
     gameState.skyline.push({
       x,
       width,
       height,
       windows: Math.max(2, Math.floor(width / 18))
     });
-    x += width - randomBetween(12, 28);
+    x += width - randomBetween(12, 28) * widthScale;
   }
 }
 
@@ -117,14 +186,19 @@ function resetGame() {
   score = 0;
   lastFrameTime = 0;
 
-  gameState.bird.y = GAME_HEIGHT * 0.42;
+  gameState.bird.x = viewportConfig.birdX;
+  gameState.bird.y = gameHeight * 0.42;
+  gameState.bird.radius = viewportConfig.birdRadius;
+  gameState.bird.gravity = viewportConfig.gravity;
+  gameState.bird.flapPower = viewportConfig.flapPower;
   gameState.bird.velocity = 0;
   gameState.bird.tilt = 0;
   gameState.pipes = [];
   gameState.particles = [];
   gameState.lastPipeAt = 0;
-  gameState.pipeSpeed = 4.6;
-  gameState.spawnInterval = 1500;
+  gameState.pipeSpeed = viewportConfig.pipeSpeed;
+  gameState.spawnInterval = viewportConfig.spawnInterval;
+  gameState.gapRange = { ...viewportConfig.gapRange };
 
   scoreValue.textContent = "0";
   bestValue.textContent = String(bestScore);
@@ -199,12 +273,12 @@ function makePipe() {
   const gapMin = lerp(gameState.gapRange.easyMin, gameState.gapRange.hardMin, difficulty);
   const gapMax = lerp(gameState.gapRange.easyMax, gameState.gapRange.hardMax, difficulty);
   const gapHeight = randomBetween(gapMin, gapMax);
-  const margin = 180;
-  const gapY = randomBetween(margin, GAME_HEIGHT - GROUND_HEIGHT - margin - gapHeight);
-  const width = randomBetween(112, 133);
+  const margin = gameHeight * 0.18;
+  const gapY = randomBetween(margin, gameHeight - groundHeight - margin - gapHeight);
+  const width = randomBetween(viewportConfig.pipeWidthMin, viewportConfig.pipeWidthMax);
 
   return {
-    x: GAME_WIDTH + width,
+    x: gameWidth + width,
     width,
     gapY,
     gapHeight,
@@ -229,8 +303,8 @@ function updatePipes(timestamp) {
       pipe.passed = true;
       score += 1;
       scoreValue.textContent = String(score);
-      gameState.pipeSpeed = Math.min(6.6, 4.6 + score * 0.045);
-      gameState.spawnInterval = Math.max(1080, 1500 - score * 18);
+      gameState.pipeSpeed = Math.min(viewportConfig.maxPipeSpeed, viewportConfig.pipeSpeed + score * 0.045);
+      gameState.spawnInterval = Math.max(viewportConfig.minSpawnInterval, viewportConfig.spawnInterval - score * 18);
       spawnBurst(pipe.x + pipe.width / 2, pipe.gapY + pipe.gapHeight / 2, 10, "rgba(246, 179, 108, 0.66)");
       playTone(880, 0.05, "sine", 0.025);
     }
@@ -287,8 +361,8 @@ function updateBird() {
   bird.y += bird.velocity;
   bird.tilt = clamp(bird.velocity / 12, -0.95, 1.25);
 
-  if (bird.y + bird.radius >= GAME_HEIGHT - GROUND_HEIGHT - 8) {
-    bird.y = GAME_HEIGHT - GROUND_HEIGHT - 8 - bird.radius;
+  if (bird.y + bird.radius >= gameHeight - groundHeight - 8) {
+    bird.y = gameHeight - groundHeight - 8 - bird.radius;
     triggerGameOver("Colin touched down a little early.");
   }
 
@@ -314,27 +388,27 @@ function update(timestamp) {
 }
 
 function drawBackground(timestamp) {
-  const skyGradient = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
+  const skyGradient = ctx.createLinearGradient(0, 0, 0, gameHeight);
   skyGradient.addColorStop(0, "#102334");
   skyGradient.addColorStop(0.45, "#173750");
   skyGradient.addColorStop(1, "#081018");
   ctx.fillStyle = skyGradient;
-  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+  ctx.fillRect(0, 0, gameWidth, gameHeight);
 
   const drift = timestamp * 0.02;
   for (let i = 0; i < 4; i += 1) {
-    const x = (GAME_WIDTH * 0.2 * i + drift * (0.3 + i * 0.08)) % (GAME_WIDTH + 260) - 180;
+    const x = (gameWidth * 0.2 * i + drift * (0.3 + i * 0.08)) % (gameWidth + 260) - 180;
     const y = 140 + i * 120;
     drawCloud(x, y, 1 + i * 0.2);
   }
 
   ctx.globalAlpha = 0.24;
   gameState.skyline.forEach((building, index) => {
-    const shift = (timestamp * 0.012 * (index % 2 === 0 ? 1 : -1)) % (GAME_WIDTH + 200);
-    const x = ((building.x - shift) % (GAME_WIDTH + 200)) - 120;
+    const shift = (timestamp * 0.012 * (index % 2 === 0 ? 1 : -1)) % (gameWidth + 200);
+    const x = ((building.x - shift) % (gameWidth + 200)) - 120;
 
     ctx.fillStyle = "rgba(7, 14, 23, 0.95)";
-    roundRect(ctx, x, GAME_HEIGHT - GROUND_HEIGHT - building.height, building.width, building.height, 18, true);
+    roundRect(ctx, x, gameHeight - groundHeight - building.height, building.width, building.height, 18, true);
 
     ctx.fillStyle = "rgba(246, 179, 108, 0.18)";
     for (let row = 0; row < building.height / 28; row += 1) {
@@ -345,7 +419,7 @@ function drawBackground(timestamp) {
 
         ctx.fillRect(
           x + 12 + column * 16,
-          GAME_HEIGHT - GROUND_HEIGHT - building.height + 14 + row * 20,
+          gameHeight - groundHeight - building.height + 14 + row * 20,
           6,
           10
         );
@@ -354,38 +428,38 @@ function drawBackground(timestamp) {
   });
   ctx.globalAlpha = 1;
 
-  const floorGradient = ctx.createLinearGradient(0, GAME_HEIGHT - GROUND_HEIGHT, 0, GAME_HEIGHT);
+  const floorGradient = ctx.createLinearGradient(0, gameHeight - groundHeight, 0, gameHeight);
   floorGradient.addColorStop(0, "#7d848d");
   floorGradient.addColorStop(0.18, "#666d75");
   floorGradient.addColorStop(1, "#474d54");
   ctx.fillStyle = floorGradient;
-  ctx.fillRect(0, GAME_HEIGHT - GROUND_HEIGHT, GAME_WIDTH, GROUND_HEIGHT);
+  ctx.fillRect(0, gameHeight - groundHeight, gameWidth, groundHeight);
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.fillRect(0, GAME_HEIGHT - GROUND_HEIGHT, GAME_WIDTH, 6);
+  ctx.fillRect(0, gameHeight - groundHeight, gameWidth, 6);
 
   ctx.strokeStyle = "rgba(37, 42, 48, 0.42)";
   ctx.lineWidth = 3;
-  for (let x = 0; x <= GAME_WIDTH; x += 170) {
+  for (let x = 0; x <= gameWidth; x += 170) {
     const seamX = x - (timestamp * 0.08) % 170;
     ctx.beginPath();
-    ctx.moveTo(seamX, GAME_HEIGHT - GROUND_HEIGHT);
-    ctx.lineTo(seamX, GAME_HEIGHT);
+    ctx.moveTo(seamX, gameHeight - groundHeight);
+    ctx.lineTo(seamX, gameHeight);
     ctx.stroke();
   }
 
   ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
   ctx.lineWidth = 2;
-  for (let y = GAME_HEIGHT - GROUND_HEIGHT + 26; y < GAME_HEIGHT; y += 28) {
+  for (let y = gameHeight - groundHeight + 26; y < gameHeight; y += 28) {
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(GAME_WIDTH, y);
+    ctx.lineTo(gameWidth, y);
     ctx.stroke();
   }
 
   for (let i = 0; i < 90; i += 1) {
-    const noiseX = (i * 173) % GAME_WIDTH;
-    const noiseY = GAME_HEIGHT - GROUND_HEIGHT + ((i * 29) % GROUND_HEIGHT);
+    const noiseX = (i * 173) % gameWidth;
+    const noiseY = gameHeight - groundHeight + ((i * 29) % groundHeight);
     const shade = i % 2 === 0 ? "rgba(255, 255, 255, 0.045)" : "rgba(25, 28, 34, 0.08)";
     ctx.fillStyle = shade;
     ctx.fillRect(noiseX, noiseY, 6 + (i % 5), 3 + (i % 4));
@@ -409,7 +483,7 @@ function drawCloud(x, y, scale) {
 function drawPipe(pipe) {
   const topHeight = pipe.gapY;
   const bottomY = pipe.gapY + pipe.gapHeight;
-  const bottomHeight = GAME_HEIGHT - GROUND_HEIGHT - bottomY;
+  const bottomHeight = gameHeight - groundHeight - bottomY;
   drawTopBuildingObstacle(pipe.x, pipe.width, topHeight, pipe.topBuildingSprite);
   drawBottomBuildingObstacle(pipe.x, pipe.width, bottomY, bottomHeight, pipe.buildingSprite);
 }
@@ -477,12 +551,16 @@ function drawHud() {
 }
 
 function render(timestamp) {
-  ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+  ctx.clearRect(0, 0, stageWidth, stageHeight);
+  ctx.save();
+  ctx.translate(viewportOffsetX, viewportOffsetY);
+  ctx.scale(viewportScale, viewportScale);
   drawBackground(timestamp);
   gameState.pipes.forEach(drawPipe);
   drawParticles();
   drawBird(timestamp);
   drawHud();
+  ctx.restore();
 }
 
 function loop(timestamp) {
@@ -666,7 +744,7 @@ function drawTopBuildingObstacle(x, width, height, spriteAsset) {
 
 function getBottomBuildingRect(pipe) {
   const y = pipe.gapY + pipe.gapHeight;
-  const height = GAME_HEIGHT - GROUND_HEIGHT - y;
+  const height = gameHeight - groundHeight - y;
   return getFittedSpriteRect(pipe.x, y, pipe.width, height, pipe.buildingSprite, "bottom");
 }
 
@@ -749,10 +827,7 @@ startButton.addEventListener("click", startGame);
 restartButton.addEventListener("click", restartGame);
 muteButton.addEventListener("click", toggleMute);
 
-createSkyline();
 resizeCanvas();
-bestValue.textContent = String(bestScore);
-resetGame();
 animationFrame = window.requestAnimationFrame(loop);
 
 window.addEventListener("beforeunload", () => {
