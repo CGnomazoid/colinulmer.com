@@ -79,7 +79,7 @@ test('nda data is not exposed in DOM or script payload', async ({ page }) => {
 test('flappy-colin page loads as a separate hidden page', async ({ page }) => {
   await page.goto('/flappy-colin');
 
-  await expect(page).toHaveTitle('Flappy-Colin');
+  await expect(page).toHaveTitle('Flappy Colin');
   await expect(page.locator('#gameCanvas')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Launch Run' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back To My Site' })).toBeVisible();
