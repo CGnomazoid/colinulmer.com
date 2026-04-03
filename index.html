@@ -12,8 +12,11 @@
   <meta property="og:url" content="https://colinulmer.com/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Colin Ulmer - Creative Technologist" />
+  <meta name="twitter:description" content="Colin Ulmer is a Creative Technologist based in Redmond, WA." />
   <meta name="twitter:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
   <link rel="icon" href="assets/favicons/cu-dotcom-fav.jpeg" type="image/jpeg" />
+  <link rel="preload" as="image" href="assets/videos/StillFrame.webp" />
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -63,9 +66,9 @@
     <section class="view" id="view-about" aria-labelledby="about-title">
       <div class="panel">
         <div class="panel-intro">
-          <p class="panel-kicker">About</p>
+          <h2 class="panel-kicker" id="about-title">About</h2>
           <div class="panel-actions">
-            <a class="nav-chip" href="assets/docs/Colin Ulmer Resume Q1-2026.pdf" target="_blank" rel="noopener">Resume</a>
+            <a class="nav-chip" href="assets/docs/Colin%20Ulmer%20Resume%20Q1-2026.pdf" target="_blank" rel="noopener">Resume</a>
             <button class="nav-chip" data-nav="contact" type="button">Contact</button>
             <a class="nav-chip" href="mailto:me@colinulmer.com">Email</a>
           </div>
@@ -175,7 +178,7 @@
     <section class="view" id="view-projects" aria-labelledby="projects-title">
       <div class="panel">
         <div class="panel-intro panel-intro-compact">
-          <p class="panel-kicker">Selected Work</p>
+          <h2 class="panel-kicker" id="projects-title">Selected Work</h2>
         </div>
 
         <div class="projects-grid">
@@ -207,7 +210,7 @@
           </div>
           <p class="nda-status" id="ndaStatus" aria-live="polite"></p>
         </aside>
-        
+
         <section class="nda-projects-wrap" id="ndaProjectsWrap" hidden>
           <p class="nda-list-title">Unlocked Protected Case Studies</p>
           <div class="projects-grid nda-projects-grid" id="ndaProjectsGrid"></div>

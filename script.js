@@ -130,6 +130,19 @@ const NDA_ENCRYPTED_PAYLOAD = {
   tag: "OwN3Lgk+3/ksefGONudurQ=="
 };
 
+// Allowlist-based sanitizer for NDA content: permits only <strong> and <em>.
+function sanitizeHtml(html) {
+  const allowed = new Set(["strong", "em"]);
+  const div = document.createElement("div");
+  div.innerHTML = html;
+  div.querySelectorAll("*").forEach((el) => {
+    if (!allowed.has(el.tagName.toLowerCase())) {
+      el.replaceWith(...el.childNodes);
+    }
+  });
+  return div.innerHTML;
+}
+
 let backDestination = "home";
 let ndaProjects = {};
 let ndaUnlocked = false;
@@ -241,6 +254,12 @@ function activateView(view, slug) {
   const activeView = document.getElementById(targetViewId);
   if (activeView) {
     activeView.scrollTop = 0;
+    // Move focus to the view's first heading so screen readers announce the new context.
+    const focusTarget = activeView.querySelector("h1, h2, [id$='-title']");
+    if (focusTarget && view !== "home") {
+      focusTarget.tabIndex = -1;
+      focusTarget.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -251,10 +270,11 @@ function renderProject(slug) {
     return false;
   }
 
-  const bodyHtml = project.body.map((paragraph) => `<p>${paragraph}</p>`).join("");
-  const body2Html = project.body2
-    ? project.body2.map((paragraph) => `<p>${paragraph}</p>`).join("")
-    : "";
+  const renderParagraphs = (paragraphs, safe) =>
+    paragraphs.map((p) => `<p>${safe ? sanitizeHtml(p) : p}</p>`).join("");
+
+  const bodyHtml = renderParagraphs(project.body, isNda);
+  const body2Html = project.body2 ? renderParagraphs(project.body2, isNda) : "";
   const metaHtml = project.meta
     .map(
       (item) => `
@@ -292,7 +312,7 @@ function renderProject(slug) {
                         muted
                         loop
                         playsinline
-                        preload="metadata"
+                        preload="none"
                         aria-label="${project.title} video ${index + 1}"
                       ></video>
                     `
