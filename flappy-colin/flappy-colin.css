@@ -438,14 +438,6 @@ canvas {
     top: 0.75rem;
     right: 0.75rem;
   }
-
-  .fc-stage {
-    min-height: 0;
-  }
-
-  #gameCanvas {
-    height: 100%;
-  }
 }
 
 @media (max-width: 700px) {
@@ -471,8 +463,6 @@ canvas {
   }
 
   .fc-audio-toggle {
-    top: 0.75rem;
-    right: 0.75rem;
     width: 2.8rem;
     height: 2.8rem;
   }
@@ -499,14 +489,6 @@ canvas {
     margin-bottom: 0.25rem;
     font-size: 0.58rem;
     letter-spacing: 0.1em;
-  }
-
-  .fc-stage {
-    min-height: 0;
-  }
-
-  #gameCanvas {
-    height: 100%;
   }
 
   .fc-overlay-card {

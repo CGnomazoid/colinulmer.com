@@ -130,16 +130,26 @@ const NDA_ENCRYPTED_PAYLOAD = {
   tag: "OwN3Lgk+3/ksefGONudurQ=="
 };
 
-// Allowlist-based sanitizer for NDA content: permits only <strong> and <em>.
+// Allowlist-based sanitizer for NDA content: permits only <strong> and <em>
+// and strips any attributes from surviving elements.
+const ALLOWED_INLINE_TAGS = new Set(["strong", "em"]);
+
 function sanitizeHtml(html) {
-  const allowed = new Set(["strong", "em"]);
   const div = document.createElement("div");
   div.innerHTML = html;
   div.querySelectorAll("*").forEach((el) => {
-    if (!allowed.has(el.tagName.toLowerCase())) {
+    if (!ALLOWED_INLINE_TAGS.has(el.tagName.toLowerCase())) {
       el.replaceWith(...el.childNodes);
+      return;
     }
+    [...el.attributes].forEach((attr) => el.removeAttribute(attr.name));
   });
+  return div.innerHTML;
+}
+
+function escapeHtml(value) {
+  const div = document.createElement("div");
+  div.textContent = value == null ? "" : String(value);
   return div.innerHTML;
 }
 
@@ -241,7 +251,9 @@ function activateView(view, slug) {
   if (view === "project") {
     const rendered = renderProject(slug);
     if (!rendered) {
-      navigate("projects");
+      const fallback = { view: "projects", slug: null };
+      history.replaceState(fallback, "", makeHash(fallback.view, fallback.slug));
+      activateView(fallback.view, fallback.slug);
       return;
     }
     backDestination = "projects";
@@ -257,8 +269,16 @@ function activateView(view, slug) {
     // Move focus to the view's first heading so screen readers announce the new context.
     const focusTarget = activeView.querySelector("h1, h2, [id$='-title']");
     if (focusTarget && view !== "home") {
+      const hadTabIndex = focusTarget.hasAttribute("tabindex");
       focusTarget.tabIndex = -1;
       focusTarget.focus({ preventScroll: true });
+      if (!hadTabIndex) {
+        focusTarget.addEventListener(
+          "blur",
+          () => focusTarget.removeAttribute("tabindex"),
+          { once: true }
+        );
+      }
     }
   }
 }
@@ -279,26 +299,29 @@ function renderProject(slug) {
     .map(
       (item) => `
         <div class="project-meta-item">
-          <span class="project-meta-label">${item.label}</span>
-          <span class="project-meta-value">${item.value}</span>
+          <span class="project-meta-label">${escapeHtml(item.label)}</span>
+          <span class="project-meta-value">${escapeHtml(item.value)}</span>
         </div>
       `
     )
     .join("");
 
   const ndaBadge = isNda ? `<span class="project-meta-label">Protected Access</span>` : "";
+  const safeTitle = escapeHtml(project.title);
   const galleryHtml = Array.isArray(project.gallery) && project.gallery.length
     ? `
-      <section class="project-gallery" aria-label="${project.title} gallery">
+      <section class="project-gallery" aria-label="${safeTitle} gallery">
         ${project.gallery
           .map((image, index) => {
-            const src = typeof image === "string" ? image : image.src;
             const isVideo = typeof image !== "string" && image.type === "video";
-            const alt =
+            const src = escapeHtml(typeof image === "string" ? image : image.src);
+            const rawAlt =
               typeof image === "string"
                 ? `${project.title} image ${index + 1}`
                 : image.alt || `${project.title} image ${index + 1}`;
-            const caption = typeof image === "string" ? "" : image.caption || "";
+            const alt = escapeHtml(rawAlt);
+            const rawCaption = typeof image === "string" ? "" : image.caption || "";
+            const caption = escapeHtml(rawCaption);
 
             return `
               <figure class="project-gallery-item${isVideo ? " project-gallery-item-video" : ""}">
@@ -313,7 +336,7 @@ function renderProject(slug) {
                         loop
                         playsinline
                         preload="none"
-                        aria-label="${project.title} video ${index + 1}"
+                        aria-label="${safeTitle} video ${index + 1}"
                       ></video>
                     `
                     : `
@@ -337,8 +360,8 @@ function renderProject(slug) {
 
   document.getElementById("projectCard").innerHTML = `
     <div class="project-header">
-      <p class="project-eyebrow">${project.eyebrow}</p>
-      <h2 class="project-title" id="project-title">${project.title}</h2>
+      <p class="project-eyebrow">${escapeHtml(project.eyebrow)}</p>
+      <h2 class="project-title" id="project-title">${safeTitle}</h2>
       ${ndaBadge}
     </div>
     <div class="project-body project-body-with-meta">
@@ -365,11 +388,11 @@ function renderNdaCards() {
   const cardsHtml = Object.values(ndaProjects)
     .map(
       (project, index) => `
-        <button class="project-card" data-project="${project.slug}" type="button">
+        <button class="project-card" data-project="${escapeHtml(project.slug)}" type="button">
           <span class="project-index">${String(index + 1).padStart(2, "0")}</span>
-          <h3>${project.title}</h3>
-          <p>${project.summary || "Confidential case study available after protected unlock."}</p>
-          <span class="project-tag">${project.tag || "Protected · Confidential"}</span>
+          <h3>${escapeHtml(project.title)}</h3>
+          <p>${escapeHtml(project.summary || "Confidential case study available after protected unlock.")}</p>
+          <span class="project-tag">${escapeHtml(project.tag || "Protected · Confidential")}</span>
         </button>
       `
     )
@@ -453,11 +476,14 @@ async function decryptNdaPayload(password) {
   return projectsBySlug;
 }
 
+const NDA_SUBMIT_LABEL = "Unlock Protected Work";
+
 async function handleNdaUnlockSubmit(event) {
   event.preventDefault();
 
   const passwordInput = document.getElementById("ndaPassword");
   const status = document.getElementById("ndaStatus");
+  const submitBtn = document.getElementById("ndaSubmitBtn");
   const password = passwordInput.value.trim();
 
   if (!password) {
@@ -473,7 +499,7 @@ async function handleNdaUnlockSubmit(event) {
     renderNdaCards();
     status.textContent = "Protected projects unlocked for this session.";
     passwordInput.value = "";
-    document.getElementById("ndaSubmitBtn").textContent = "Protected Unlocked";
+    submitBtn.textContent = "Protected Unlocked";
   } catch (error) {
     if (error && (error.name === "OperationError" || error.name === "InvalidAccessError")) {
       status.textContent = "Incorrect password. Request access if you need a new one.";
@@ -482,6 +508,7 @@ async function handleNdaUnlockSubmit(event) {
     }
     ndaUnlocked = false;
     ndaProjects = {};
+    submitBtn.textContent = NDA_SUBMIT_LABEL;
     renderNdaCards();
   }
 }

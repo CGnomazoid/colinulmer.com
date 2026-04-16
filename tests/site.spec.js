@@ -58,7 +58,7 @@ test('project cards render expected detail', async ({ page }) => {
   await page.getByRole('button', { name: /Horizon Lounge/i }).click();
 
   await expectActiveView(page, 'project');
-  await expect(page.locator('#projectCard .about-name')).toHaveText('Horizon Lounge');
+  await expect(page.locator('#projectCard .project-title')).toHaveText('Horizon Lounge');
   await expect(page.locator('#projectCard')).toContainText('52 unique miniature building facades');
   await expect(page.locator('#projectCard')).toContainText('Technical Director');
 });

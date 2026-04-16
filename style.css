@@ -322,7 +322,8 @@ textarea {
   text-wrap: balance;
 }
 
-#view-about .panel-title {
+#view-about .panel-title,
+#view-contact .panel-title {
   font-size: clamp(1.2rem, 1.9vw, 1.75rem);
   max-width: min(58vw, 34ch);
   margin-inline: 0;
@@ -336,15 +337,6 @@ textarea {
   max-width: min(62vw, 38ch);
   margin-inline: 0;
   text-align: left;
-}
-
-#view-contact .panel-title {
-  font-size: clamp(1.2rem, 1.9vw, 1.75rem);
-  max-width: min(58vw, 34ch);
-  margin-inline: 0;
-  text-align: left;
-  font-weight: 400;
-  line-height: 1.18;
 }
 
 .project-card,
@@ -867,5 +859,34 @@ textarea {
 
   .hero-title {
     font-size: clamp(2.1rem, 5.2vw, 4.2rem);
+  }
+}
+
+/* Lighter blur on small / likely-mobile screens to reduce GPU cost. */
+@media (max-width: 700px) {
+  .panel {
+    backdrop-filter: blur(14px);
+  }
+
+  .nav-chip {
+    backdrop-filter: blur(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .bg-video {
+    display: none;
+  }
+
+  .project-gallery-media {
+    transform: none !important;
   }
 }

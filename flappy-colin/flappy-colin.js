@@ -544,12 +544,6 @@ function drawParticles() {
   ctx.globalAlpha = 1;
 }
 
-function drawHud() {
-  if (hasStarted || gameOver) {
-    return;
-  }
-}
-
 function render(timestamp) {
   ctx.clearRect(0, 0, stageWidth, stageHeight);
   ctx.save();
@@ -559,7 +553,6 @@ function render(timestamp) {
   gameState.pipes.forEach(drawPipe);
   drawParticles();
   drawBird(timestamp);
-  drawHud();
   ctx.restore();
 }
 

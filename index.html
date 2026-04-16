@@ -15,6 +15,8 @@
   <meta name="twitter:title" content="Colin Ulmer - Creative Technologist" />
   <meta name="twitter:description" content="Colin Ulmer is a Creative Technologist based in Redmond, WA." />
   <meta name="twitter:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
+  <meta name="theme-color" content="#0a0e14" />
+  <link rel="canonical" href="https://colinulmer.com/" />
   <link rel="icon" href="assets/favicons/cu-dotcom-fav.jpeg" type="image/jpeg" />
   <link rel="preload" as="image" href="assets/videos/StillFrame.webp" />
   <link rel="stylesheet" href="style.css" />
@@ -23,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <div class="bg-video-wrap">
+  <div class="bg-video-wrap" aria-hidden="true">
     <video
       class="bg-video"
       src="assets/videos/CU-DotCom-Splash-TMed.mp4"
@@ -32,9 +34,10 @@
       muted
       loop
       playsinline
+      preload="metadata"
     ></video>
     <div class="bg-overlay"></div>
-    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-grid"></div>
   </div>
 
   <nav class="site-nav" id="siteNav" aria-hidden="true">
