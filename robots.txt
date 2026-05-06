@@ -3,3 +3,5 @@ Disallow: /nbc-hollywood-bowl.html
 Disallow: /expressions-of-america.html
 Disallow: /wondrous-journeys.html
 Disallow: /assets/nda/
+
+Sitemap: https://colinulmer.com/sitemap.xml
