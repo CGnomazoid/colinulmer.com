@@ -9,6 +9,6 @@
     "test": "npm run test:assets && npm run test:e2e"
   },
   "devDependencies": {
-    "@playwright/test": "^1.52.0"
+    "@playwright/test": "^1.60.0"
   }
 }
