@@ -97,6 +97,7 @@ let hasStarted = false;
 let gameOver = false;
 let score = 0;
 let bestScore = Number(window.localStorage.getItem(LOCAL_STORAGE_KEY) || 0);
+const spriteBoundsCache = new Map();
 
 const gameState = {
   bird: {
@@ -283,6 +284,7 @@ function makePipe() {
     gapY,
     gapHeight,
     passed: false,
+    alpha: 0,
     buildingSprite: buildingSprites[Math.floor(Math.random() * buildingSprites.length)],
     topBuildingSprite: buildingSprites[Math.floor(Math.random() * buildingSprites.length)]
   };
@@ -294,10 +296,19 @@ function updatePipes(timestamp) {
     gameState.lastPipeAt = timestamp;
   }
 
-  gameState.pipes = gameState.pipes.filter((pipe) => pipe.x + pipe.width > -60);
+  gameState.pipes = gameState.pipes.filter((pipe) => pipe.x + pipe.width > -80 || (pipe.alpha || 0) > 0.02);
 
   gameState.pipes.forEach((pipe) => {
     pipe.x -= gameState.pipeSpeed;
+
+    if (pipe.alpha === undefined) pipe.alpha = 0;
+    if (pipe.x > gameWidth - 100) {
+      pipe.alpha = lerp(pipe.alpha, clamp((gameWidth + 180 - pipe.x) / 280, 0, 1), 0.22);
+    } else if (pipe.x < 180) {
+      pipe.alpha = lerp(pipe.alpha, clamp((pipe.x + pipe.width + 100) / 190, 0, 1), 0.25);
+    } else {
+      pipe.alpha = lerp(pipe.alpha, 1, 0.18);
+    }
 
     if (!pipe.passed && pipe.x + pipe.width < gameState.bird.x) {
       pipe.passed = true;
@@ -388,13 +399,6 @@ function update(timestamp) {
 }
 
 function drawBackground(timestamp) {
-  const skyGradient = ctx.createLinearGradient(0, 0, 0, gameHeight);
-  skyGradient.addColorStop(0, "#102334");
-  skyGradient.addColorStop(0.45, "#173750");
-  skyGradient.addColorStop(1, "#081018");
-  ctx.fillStyle = skyGradient;
-  ctx.fillRect(0, 0, gameWidth, gameHeight);
-
   const drift = timestamp * 0.02;
   for (let i = 0; i < 4; i += 1) {
     const x = (gameWidth * 0.2 * i + drift * (0.3 + i * 0.08)) % (gameWidth + 260) - 180;
@@ -481,11 +485,14 @@ function drawCloud(x, y, scale) {
 }
 
 function drawPipe(pipe) {
+  const alpha = pipe.alpha !== undefined ? clamp(pipe.alpha, 0.02, 1) : 1;
+  ctx.globalAlpha = alpha;
   const topHeight = pipe.gapY;
   const bottomY = pipe.gapY + pipe.gapHeight;
   const bottomHeight = gameHeight - groundHeight - bottomY;
   drawTopBuildingObstacle(pipe.x, pipe.width, topHeight, pipe.topBuildingSprite);
   drawBottomBuildingObstacle(pipe.x, pipe.width, bottomY, bottomHeight, pipe.buildingSprite);
+  ctx.globalAlpha = 1;
 }
 
 function drawBird(timestamp) {
@@ -546,6 +553,52 @@ function drawParticles() {
 
 function render(timestamp) {
   ctx.clearRect(0, 0, stageWidth, stageHeight);
+
+  const skyGradient = ctx.createLinearGradient(0, 0, 0, stageHeight);
+  skyGradient.addColorStop(0, "#102334");
+  skyGradient.addColorStop(0.45, "#173750");
+  skyGradient.addColorStop(1, "#081018");
+  ctx.fillStyle = skyGradient;
+  ctx.fillRect(0, 0, stageWidth, stageHeight);
+
+  const groundY = viewportOffsetY + (gameHeight - groundHeight) * viewportScale;
+  const floorGradient = ctx.createLinearGradient(0, groundY, 0, stageHeight);
+  floorGradient.addColorStop(0, "#7d848d");
+  floorGradient.addColorStop(0.18, "#666d75");
+  floorGradient.addColorStop(1, "#474d54");
+  ctx.fillStyle = floorGradient;
+  ctx.fillRect(0, groundY, stageWidth, stageHeight - groundY);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillRect(0, groundY, stageWidth, 6);
+
+  ctx.strokeStyle = "rgba(37, 42, 48, 0.42)";
+  ctx.lineWidth = 3;
+  for (let x = 0; x <= stageWidth; x += 170) {
+    const seamX = x - (timestamp * 0.08 % 170);
+    ctx.beginPath();
+    ctx.moveTo(seamX, groundY);
+    ctx.lineTo(seamX, stageHeight);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+  ctx.lineWidth = 2;
+  for (let y = groundY + 26; y < stageHeight; y += 28) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(stageWidth, y);
+    ctx.stroke();
+  }
+
+  for (let i = 0; i < 90; i += 1) {
+    const noiseX = (i * 173) % stageWidth;
+    const noiseY = groundY + ((i * 29) % (stageHeight - groundY));
+    const shade = i % 2 === 0 ? "rgba(255, 255, 255, 0.045)" : "rgba(25, 28, 34, 0.08)";
+    ctx.fillStyle = shade;
+    ctx.fillRect(noiseX, noiseY, 6 + (i % 5), 3 + (i % 4));
+  }
+
   ctx.save();
   ctx.translate(viewportOffsetX, viewportOffsetY);
   ctx.scale(viewportScale, viewportScale);
@@ -619,6 +672,11 @@ function lerp(start, end, amount) {
 }
 
 function getOpaqueImageBounds(image) {
+  const cacheKey = image.src;
+  if (spriteBoundsCache.has(cacheKey)) {
+    return spriteBoundsCache.get(cacheKey);
+  }
+
   const sampleCanvas = document.createElement("canvas");
   sampleCanvas.width = image.naturalWidth;
   sampleCanvas.height = image.naturalHeight;
@@ -632,31 +690,30 @@ function getOpaqueImageBounds(image) {
   let maxX = -1;
   let maxY = -1;
 
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
+  const step = 2;
+  for (let y = 0; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
       const alpha = data[(y * width + x) * 4 + 3];
-
-      if (alpha <= 8) {
-        continue;
+      if (alpha > 8) {
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x + step - 1);
+        maxY = Math.max(maxY, y + step - 1);
       }
-
-      minX = Math.min(minX, x);
-      minY = Math.min(minY, y);
-      maxX = Math.max(maxX, x);
-      maxY = Math.max(maxY, y);
     }
   }
 
-  if (maxX < minX || maxY < minY) {
-    return null;
+  let bounds = null;
+  if (maxX >= minX && maxY >= minY) {
+    bounds = {
+      x: minX,
+      y: minY,
+      width: maxX - minX + 1,
+      height: maxY - minY + 1
+    };
   }
-
-  return {
-    x: minX,
-    y: minY,
-    width: maxX - minX + 1,
-    height: maxY - minY + 1
-  };
+  spriteBoundsCache.set(cacheKey, bounds);
+  return bounds;
 }
 
 function createSpriteAsset(src) {
