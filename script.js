@@ -123,7 +123,7 @@ const PROJECTS = {
 const NDA_ENCRYPTED_PAYLOAD = {
   kdf: "PBKDF2",
   hash: "SHA-256",
-  iterations: 200000,
+  iterations: 600000,
   salt: "s0A6Kt3Ns6301Rwg+2kZtA==",
   iv: "tX0PbkbXZEU31ZOu",
   ciphertext: "T1tDXmUXkmd2c8sIQqqIqydyRqpA3os4gZyVQgds0B1rLMb6MfLR9Vf9NkKYn8qcCsWQIdK/lHXGqjXbyCuHrg3kFdS0B5UVnc2O9btxgl0tninxgX1acU+NqrhKvM2NUMIYbUewn0ZT/iUkrTJUfkAzn+652H6DLqprEJKX79ZimxASRIoUeze9yVabY8M9vGzgq0wKdbBVjK8gO12eHV5nonx34prOGg+E1k8yf+UP117p8PaAYe5KBQCv/kZYkMhgCdLmB/TPdNraHvXE+fRuK5OwywclO17jnX/EDhpvOlKoTG+MHBGuoHySjfGx/jadFC3/lq3z9gGO0lEOUTK8eVAazGGNrSa9hHQQoLTpV+M4UPCG7doKfApqE4qr+JSK+AWvQsRpEtGEQt3ZlUd3pKEADQZab52WSp3YmI0X1y/9jjmC5t50TtMdrfbCeU+7NnpyUlPstSO2wA3N3rcazoJuUcOCCJ1BScarXQovVC4EmTooOp1E7eSNn5SvD3qqHd61Fx0QObjM0tSh5nxZmc1CFIao7Zj8z1a/m7n/qxSmipop5aJIZl/dNTFAhoVnrWoeAjDJaEyPZezXxdrdb3eGVTnmtj1oW3//MH0fssOzLzXwIXsFISwSek0dW9dXGpodrFO1qzxIkAhBgSrGomIWZ7YBuZEVNWcZ1EJoaEkDGOUt3lpSN1YLVKvVeLoOtfQwMTYJQJVygTi2aKp+fqccJN3m2Fe8QBvqkJw0sEY/tM+xO0fqdLH4BlRgI8XDrO6pgSL/M3Giw3HgMGtrlI6AKNK7jQCH99UxMNUb8gyr2xW+LgP8zqsXGDPAmzRBoswN1CrNdmK2dnPGF9jDqjwJgDDkWqpjEAmpU9V1upJI97QSPnJYdRsX2Bcx8VljKU2O1HVQjHFrVBR/VL6vzfLT8bqUrqa/xlEmCk2QxAL09mFR2bpqzcCZRiRrKpzrD75trdrI3RGQMrX/5AZWwVefNznMy72NkyAU+6h2QRBeLSDnYrXWC94RskvWekm+C977YASkT8i4d5VquzYgIDO/fDkQngUdTBwcZk+Tq8TziC/lLNcH/EfZ5N+7p28un8WY5oBzY2hduaQ4ORxPyEy42/ydqENiHaoA2HlXmo1jWDjS7IANtk57iwRN4ePfSB/dILocBORpHf5KSRndB63hRVTvxvCt/gaVKOar2NZ2gTOLnbHHSDEpUHwYEAU4C/1ALUr+vTRisbgVKXz3+yktSGonYTOyVx/OOlU7R4BbfWjfrrLq8P3WgxFZ60xMK8sg7ziKC8IcM5sgIpcgv46EoufMpJ6UvRQNK5HaBatqMUtumh0JY+M8r1SD1XsRu8APP3ZffWrTvAxWMsXc0pb5QF/LteQ3lsZsbhSW+wLh9lDaOL4zEqoqg1yRQjtDDVVH5oOb5cR8368ooK1dKgAI3QqrB6Wb8Ge3N5kgnNwxIlOAkc0F4UmQ5fZLY2dDeRsLTNm9iaPfVWJJL6kdwKLuz/iAQY47PhL9aWjEaZR7chFEoW9DSoVmvBPP9V46U6/SnrtmAlItI5FQGTL59PPmpsYAtifWOORbWWU1DfJsgZcZZlpW+N+1r4RdJORMyOvIEfOyKSbDUBf/4J5L3GDk1pLuqiXVKQ9hkoDvj/u5Mpv86xu042a9zkRVeWiUNLaQiMNHa1oWLM4bOxy2lrrFHHv131kfU22OiTny9Hg2UMKwkqeA4HFCDvB30wP76jiuui880DDR2UNmZN2IQjQ/fWtSmfswwmH8qELOeuIZN9j1x1001F73Sjub59SRbWTc1VYkWV6nTKiQctf0Ua2XNJKmBW64Sg54hBTfSOHijDUKXUYvYXT2x9kzyEEBvcvfhLRnx840hr9aqpfrARX1pfQazq4TwRwDIUsQaTh9amzAyjaOCJpTfng2Vjk+z5wEFfSrSnU+f3P5Wlr8LOaClBIaLV9dgZy2hENhFapI0LQooy/jJX8uwWm5E4Ngqg0=",
@@ -156,6 +156,8 @@ function escapeHtml(value) {
 let backDestination = "home";
 let ndaProjects = {};
 let ndaUnlocked = false;
+let ndaAttempts = 0;
+let ndaLockedUntil = 0;
 
 const KNOWN_VIEWS = new Set(["home", "about", "projects", "contact", "project"]);
 
@@ -485,31 +487,47 @@ async function handleNdaUnlockSubmit(event) {
   const status = document.getElementById("ndaStatus");
   const submitBtn = document.getElementById("ndaSubmitBtn");
   const password = passwordInput.value.trim();
+  const now = Date.now();
 
-  if (!password) {
-    status.textContent = "Enter the access password to unlock private projects.";
+  if (now < ndaLockedUntil) {
+    const remaining = Math.ceil((ndaLockedUntil - now) / 1000);
+    status.textContent = `Too many attempts. Try again in ${remaining}s.`;
     return;
   }
 
+  if (password.length < 8) {
+    status.textContent = "Password must be at least 8 characters.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Decrypting...";
   status.textContent = "Checking password...";
 
   try {
     ndaProjects = await decryptNdaPayload(password);
     ndaUnlocked = true;
+    ndaAttempts = 0;
     renderNdaCards();
     status.textContent = "Protected projects unlocked for this session.";
     passwordInput.value = "";
     submitBtn.textContent = "Protected Unlocked";
   } catch (error) {
-    if (error && (error.name === "OperationError" || error.name === "InvalidAccessError")) {
-      status.textContent = "Incorrect password. Request access if you need a new one.";
-    } else {
-      status.textContent = "Unlock failed in this browser. Try a modern browser or contact me directly.";
-    }
+    ndaAttempts++;
     ndaUnlocked = false;
     ndaProjects = {};
+    if (ndaAttempts >= 5) {
+      ndaLockedUntil = Date.now() + 30000;
+      status.textContent = "Too many failed attempts. Locked for 30 seconds.";
+    } else if (error && (error.name === "OperationError" || error.name === "InvalidAccessError")) {
+      status.textContent = "Incorrect password. Request access if you need a new one.";
+    } else {
+      status.textContent = "Unlock failed. Try again or contact me.";
+    }
     submitBtn.textContent = NDA_SUBMIT_LABEL;
     renderNdaCards();
+  } finally {
+    submitBtn.disabled = false;
   }
 }
 
@@ -558,19 +576,9 @@ async function copyValueToClipboard(button) {
   if (!status || !value) return;
 
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(value);
-    } else {
-      const temporaryInput = document.createElement("input");
-      temporaryInput.value = value;
-      document.body.appendChild(temporaryInput);
-      temporaryInput.select();
-      document.execCommand("copy");
-      document.body.removeChild(temporaryInput);
-    }
-
+    await navigator.clipboard.writeText(value);
     status.textContent = "Copied to clipboard.";
-  } catch (_error) {
-    status.textContent = "Could not copy automatically. Please copy manually.";
+  } catch {
+    status.textContent = "Could not copy. Please copy the text manually.";
   }
 }
