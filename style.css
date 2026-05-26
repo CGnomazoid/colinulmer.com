@@ -802,6 +802,10 @@ textarea {
     font-size: 0.7rem;
   }
 
+  .game-link {
+    display: none;
+  }
+
   .top-nav,
   .site-nav {
     gap: 0.5rem;

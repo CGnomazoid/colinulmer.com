@@ -1,0 +1,703 @@
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d", { alpha: true });
+
+const startOverlay = document.getElementById("startOverlay");
+const gameOverOverlay = document.getElementById("gameOverOverlay");
+const startButton = document.getElementById("startButton");
+const restartButton = document.getElementById("restartButton");
+const scoreValue = document.getElementById("scoreValue");
+const bestValue = document.getElementById("bestValue");
+const gameOverTitle = document.getElementById("gameOverTitle");
+const muteButton = document.getElementById("muteButton");
+const scoreEmailLink = document.getElementById("scoreEmailLink");
+const gameHelp = document.getElementById("gameHelp");
+const gameStage = document.getElementById("gameStage");
+
+const FACE_IMAGE_PATH = "../assets/images/flappy-colin-face.webp";
+const LOCAL_STORAGE_KEY = "snake-colin-best-score";
+
+const COLS = 20;
+const ROWS = 20;
+const CELL = 32;
+const LOGICAL_SIZE = COLS * CELL; // 640
+
+
+let logicalSize = LOGICAL_SIZE;
+let displayScale = 1;
+let offsetX = 0;
+let offsetY = 0;
+let stageWidth = 640;
+let stageHeight = 640;
+
+let faceImage = new Image();
+faceImage.src = FACE_IMAGE_PATH;
+
+let muted = false;
+let animationFrame = 0;
+let lastFrameTime = 0;
+let hasStarted = false;
+let gameOver = false;
+let paused = false;
+let score = 0;
+let bestScore = Number(window.localStorage.getItem(LOCAL_STORAGE_KEY) || 0);
+let moveInterval = 155;
+let lastMoveTime = 0;
+
+let snake = [];
+let dir = { x: 1, y: 0 };
+let nextDir = { x: 1, y: 0 };
+let food = { x: 14, y: 10 };
+let particles = [];
+
+const audioCtx = window.AudioContext ? new window.AudioContext() : null;
+const prefersCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function isReducedMotion() {
+  return prefersReducedMotion.matches;
+}
+
+function resizeCanvas() {
+  const rect = gameStage.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  stageWidth = rect.width;
+  stageHeight = rect.height;
+
+  displayScale = Math.min(stageWidth / logicalSize, stageHeight / logicalSize);
+  offsetX = Math.floor((stageWidth - logicalSize * displayScale) / 2);
+  offsetY = Math.floor((stageHeight - logicalSize * displayScale) / 2);
+
+  canvas.style.width = `${stageWidth}px`;
+  canvas.style.height = `${stageHeight}px`;
+
+  canvas.width = Math.round(stageWidth * dpr);
+  canvas.height = Math.round(stageHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function resetGame() {
+  hasStarted = false;
+  gameOver = false;
+  paused = false;
+  score = 0;
+  moveInterval = 155;
+  lastMoveTime = 0;
+  lastFrameTime = 0;
+  particles = [];
+
+  initSnake();
+  placeFood();
+
+  scoreValue.textContent = "0";
+  bestValue.textContent = String(bestScore);
+
+  gameOverOverlay.classList.add("sc-hidden");
+  startOverlay.classList.remove("sc-hidden");
+
+  const helpText = prefersCoarsePointer
+    ? "Swipe anywhere to steer. Tap to start or restart."
+    : "Arrow keys or WASD to steer. Space to pause/resume. R to restart.";
+  gameHelp.innerHTML = isReducedMotion()
+    ? helpText + " <span style=\"opacity:0.6\">(reduced motion)</span>"
+    : helpText;
+  gameHelp.classList.remove("sc-help-hidden");
+
+  updateScoreEmailLink();
+}
+
+function initSnake() {
+  snake = [
+    { x: 7, y: 10 },
+    { x: 6, y: 10 },
+    { x: 5, y: 10 },
+    { x: 4, y: 10 }
+  ];
+  dir = { x: 1, y: 0 };
+  nextDir = { x: 1, y: 0 };
+}
+
+function placeFood() {
+  let attempts = 0;
+  let candidate;
+  do {
+    candidate = {
+      x: Math.floor(Math.random() * COLS),
+      y: Math.floor(Math.random() * ROWS)
+    };
+    attempts++;
+  } while (attempts < 60 && snake.some((seg) => seg.x === candidate.x && seg.y === candidate.y));
+  food = candidate;
+}
+
+function startGame() {
+  if (gameOver) return;
+  hasStarted = true;
+  startOverlay.classList.add("sc-hidden");
+  gameHelp.classList.add("sc-help-hidden");
+  lastMoveTime = performance.now();
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function restartGame() {
+  resetGame();
+  // auto start on restart click for flow
+  startGame();
+}
+
+function isOpposite(a, b) {
+  return a.x === -b.x && a.y === -b.y;
+}
+
+function setDirection(newDir) {
+  if (!hasStarted || gameOver || paused) return;
+  if (isOpposite(newDir, dir)) return;
+  nextDir = { x: newDir.x, y: newDir.y };
+}
+
+function stepMove() {
+  dir = { x: nextDir.x, y: nextDir.y };
+
+  const head = snake[0];
+  const nx = head.x + dir.x;
+  const ny = head.y + dir.y;
+
+  const willEat = food.x === nx && food.y === ny;
+
+  // wall check
+  if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
+    endGame();
+    return;
+  }
+
+  // body check (ignore tail if not eating)
+  const bodyLen = willEat ? snake.length : Math.max(0, snake.length - 1);
+  for (let i = 0; i < bodyLen; i++) {
+    if (snake[i].x === nx && snake[i].y === ny) {
+      endGame();
+      return;
+    }
+  }
+
+  snake.unshift({ x: nx, y: ny });
+
+  if (willEat) {
+    score += 1;
+    scoreValue.textContent = String(score);
+    updateScoreEmailLink();
+
+    placeFood();
+    spawnParticles(nx * CELL + CELL / 2, ny * CELL + CELL / 2, 7, "rgba(246,179,108,0.92)");
+    playEatSound();
+
+    if (score % 3 === 0 && moveInterval > 82) {
+      moveInterval = Math.max(82, moveInterval - 6);
+    }
+  } else {
+    snake.pop();
+  }
+}
+
+function endGame() {
+  gameOver = true;
+  const head = snake[0];
+  const hx = head.x * CELL + CELL / 2;
+  const hy = head.y * CELL + CELL / 2;
+
+  if (score > bestScore) {
+    bestScore = score;
+    window.localStorage.setItem(LOCAL_STORAGE_KEY, String(bestScore));
+    bestValue.textContent = String(bestScore);
+  }
+
+  gameOverTitle.textContent = "Perhaps you don't have what it takes to be me, so maybe I should join your team?";
+
+  updateScoreEmailLink();
+  gameOverOverlay.classList.remove("sc-hidden");
+
+  spawnParticles(hx, hy, 14, "rgba(255, 141, 116, 0.85)");
+  playDeathSound();
+}
+
+function updateScoreEmailLink() {
+  const subject = encodeURIComponent(`Snake-Colin creep: ${score}`);
+  const body = encodeURIComponent(
+    `Hey Colin,\n\nI just got a ${score}-long creep on Snake Colin. The scope got me.\n\n- Sent from Snake-Colin`
+  );
+  scoreEmailLink.href = `mailto:me@colinulmer.com?subject=${subject}&body=${body}`;
+}
+
+function getDirAngle(d) {
+  if (d.x === 1) return 0;
+  if (d.x === -1) return Math.PI;
+  if (d.y === 1) return Math.PI / 2;
+  if (d.y === -1) return -Math.PI / 2;
+  return 0;
+}
+
+function spawnParticles(cx, cy, count, color) {
+  if (isReducedMotion()) return;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 0.7 + Math.random() * 1.9;
+    particles.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 0.2,
+      life: 260 + Math.random() * 240,
+      maxLife: 520,
+      size: 2.2 + Math.random() * 2.4,
+      color
+    });
+  }
+}
+
+function updateAndDrawParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.018;
+    p.life -= 15;
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+    const alpha = Math.max(0.08, p.life / p.maxLife);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function draw(timestamp) {
+  ctx.clearRect(0, 0, stageWidth, stageHeight);
+
+  // soft stage bg behind playfield (letterbox)
+  ctx.fillStyle = "rgba(4, 8, 13, 0.45)";
+  ctx.fillRect(0, 0, stageWidth, stageHeight);
+
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+  ctx.scale(displayScale, displayScale);
+
+  // playfield background
+  ctx.fillStyle = "#0a111a";
+  ctx.fillRect(0, 0, logicalSize, logicalSize);
+
+  // subtle inset border
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(3, 3, logicalSize - 6, logicalSize - 6);
+
+  // grid lines
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.045)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= COLS; i++) {
+    const x = i * CELL;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, logicalSize);
+    ctx.stroke();
+  }
+  for (let i = 0; i <= ROWS; i++) {
+    const y = i * CELL;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(logicalSize, y);
+    ctx.stroke();
+  }
+
+  // food (glowing feature orb)
+  const fx = food.x * CELL + CELL / 2;
+  const fy = food.y * CELL + CELL / 2;
+  const pulse = isReducedMotion() ? 0 : Math.sin((timestamp || 0) * 0.0055) * 1.8;
+
+  ctx.fillStyle = "#f6b36c";
+  ctx.beginPath();
+  ctx.arc(fx, fy, 8.5 + pulse * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(255, 250, 235, 0.95)";
+  ctx.beginPath();
+  ctx.arc(fx - 2.2, fy - 2.2, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(137, 241, 255, 0.55)";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(fx, fy, 12 + pulse * 0.22, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // snake
+  for (let i = snake.length - 1; i >= 0; i--) {
+    const seg = snake[i];
+    const px = seg.x * CELL + CELL / 2;
+    const py = seg.y * CELL + CELL / 2;
+
+    if (i === 0) {
+      // HEAD - circular masked face
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(getDirAngle(dir));
+
+      // dark backing
+      ctx.fillStyle = "rgba(10, 14, 20, 0.92)";
+      ctx.beginPath();
+      ctx.arc(0, 0, CELL * 0.475, 0, Math.PI * 2);
+      ctx.fill();
+
+      // clip + face
+      ctx.beginPath();
+      ctx.arc(0, 0, CELL * 0.425, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (faceImage.complete && faceImage.naturalWidth > 0) {
+        const s = CELL * 0.87;
+        ctx.drawImage(faceImage, -s / 2, -s / 2, s, s);
+      } else {
+        ctx.fillStyle = "#f6b36c";
+        ctx.beginPath();
+        ctx.arc(0, 0, CELL * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // head ring
+      ctx.strokeStyle = "rgba(246, 179, 108, 0.9)";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(px, py, CELL * 0.475, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      // body segments - rounded squares with taper
+      const progress = i / Math.max(1, snake.length);
+      const base = CELL * 0.39;
+      const br = Math.max(5.5, base - progress * 3.5);
+
+      const bx = seg.x * CELL + (CELL - br * 2) / 2;
+      const by = seg.y * CELL + (CELL - br * 2) / 2;
+
+      ctx.fillStyle = i % 2 === 0 ? "#f4a15f" : "#e88f4a";
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(bx, by, br * 2, br * 2, 6);
+      } else {
+        ctx.rect(bx, by, br * 2, br * 2);
+      }
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    }
+  }
+
+  updateAndDrawParticles();
+
+  // paused overlay text inside field
+  if (paused) {
+    ctx.fillStyle = "rgba(6, 10, 16, 0.78)";
+    ctx.fillRect(72, 258, logicalSize - 144, 124);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(72, 258, logicalSize - 144, 124);
+
+    ctx.fillStyle = "#f5efe3";
+    ctx.font = "700 38px Montserrat, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("PAUSED", logicalSize / 2, 312);
+
+    ctx.font = "500 13px Montserrat, sans-serif";
+    ctx.fillStyle = "rgba(245,239,227,0.7)";
+    ctx.fillText("Press P or Space to resume", logicalSize / 2, 345);
+  }
+
+  ctx.restore();
+
+  // corner accent lines (outside scaled area for polish)
+  ctx.strokeStyle = "rgba(246,179,108,0.12)";
+  ctx.lineWidth = 1;
+  const m = 14;
+  ctx.beginPath();
+  ctx.moveTo(m, m);
+  ctx.lineTo(m + 28, m);
+  ctx.moveTo(m, m);
+  ctx.lineTo(m, m + 28);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(stageWidth - m, m);
+  ctx.lineTo(stageWidth - m - 28, m);
+  ctx.moveTo(stageWidth - m, m);
+  ctx.lineTo(stageWidth - m, m + 28);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(m, stageHeight - m);
+  ctx.lineTo(m + 28, stageHeight - m);
+  ctx.moveTo(m, stageHeight - m);
+  ctx.lineTo(m, stageHeight - m - 28);
+  ctx.stroke();
+}
+
+function loop(timestamp) {
+  const now = timestamp || performance.now();
+
+  if (hasStarted && !gameOver && !paused) {
+    if (now - lastMoveTime >= moveInterval) {
+      stepMove();
+      lastMoveTime = now;
+    }
+  }
+
+  draw(now);
+  lastFrameTime = now;
+  animationFrame = window.requestAnimationFrame(loop);
+}
+
+function playTone(frequency, duration, type, volume) {
+  if (muted || !audioCtx || isReducedMotion()) return;
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const now = audioCtx.currentTime;
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(frequency, now);
+  gain.gain.setValueAtTime(volume || 0.2, now);
+  gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+
+function playEatSound() {
+  playTone(880, 0.09, "triangle", 0.22);
+  setTimeout(() => playTone(1320, 0.06, "sine", 0.13), 38);
+}
+
+function playDeathSound() {
+  playTone(180, 0.32, "sawtooth", 0.18);
+  setTimeout(() => playTone(92, 0.28, "sine", 0.11), 70);
+}
+
+function toggleMute() {
+  muted = !muted;
+  muteButton.setAttribute("aria-pressed", muted ? "true" : "false");
+  muteButton.setAttribute("aria-label", muted ? "Unmute sound effects" : "Mute sound effects");
+}
+
+function togglePause() {
+  if (!hasStarted || gameOver) return;
+  paused = !paused;
+  if (!paused) {
+    lastMoveTime = performance.now();
+  }
+}
+
+function handleKey(e) {
+  const k = e.key.toLowerCase();
+
+  if (k === " " || k === "spacebar") {
+    e.preventDefault();
+    if (!hasStarted && !gameOver) {
+      startGame();
+    } else if (gameOver) {
+      restartGame();
+    } else {
+      togglePause();
+    }
+    return;
+  }
+
+  if (k === "r" && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault();
+    if (gameOver) restartGame();
+    else resetGame();
+    return;
+  }
+
+  if (k === "p") {
+    e.preventDefault();
+    togglePause();
+    return;
+  }
+
+  if (gameOver || paused) return;
+
+  let nd = null;
+  if (k === "arrowup" || k === "w") nd = { x: 0, y: -1 };
+  else if (k === "arrowdown" || k === "s") nd = { x: 0, y: 1 };
+  else if (k === "arrowleft" || k === "a") nd = { x: -1, y: 0 };
+  else if (k === "arrowright" || k === "d") nd = { x: 1, y: 0 };
+
+  if (nd) {
+    e.preventDefault();
+    if (!hasStarted) startGame();
+    setDirection(nd);
+  }
+}
+
+let touchStart = null;
+
+function setupTouch() {
+  const handler = (e) => {
+    // prevent page scroll on game area
+    if (e.cancelable) e.preventDefault();
+  };
+  gameStage.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      touchStart = { x: t.clientX, y: t.clientY };
+    }
+    handler(e);
+  }, { passive: false });
+
+  gameStage.addEventListener("touchend", (e) => {
+    if (!touchStart) return;
+
+    // Ignore touches that started/ended inside overlays so buttons work
+    if (e.target.closest(".sc-overlay")) {
+      touchStart = null;
+      handler(e);
+      return;
+    }
+
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStart.x;
+    const dy = t.clientY - touchStart.y;
+    const ax = Math.abs(dx);
+    const ay = Math.abs(dy);
+
+    if (Math.max(ax, ay) > 22) {
+      let nd;
+      if (ax > ay) {
+        nd = dx > 0 ? { x: 1, y: 0 } : { x: -1, y: 0 };
+      } else {
+        nd = dy > 0 ? { x: 0, y: 1 } : { x: 0, y: -1 };
+      }
+
+      if (gameOver) {
+        restartGame();
+      } else if (!hasStarted) {
+        startGame();
+      } else if (!paused) {
+        setDirection(nd);
+      }
+    } else {
+      // tap: start or restart
+      if (gameOver) restartGame();
+      else if (!hasStarted) startGame();
+      else if (!paused) togglePause(); // light tap pauses on touch devices
+    }
+    touchStart = null;
+    handler(e);
+  }, { passive: false });
+
+  gameStage.addEventListener("touchcancel", () => { touchStart = null; });
+}
+
+function setupPointerStart() {
+  // Desktop click/tap on stage to start/restart when idle or game over.
+  // Ignore clicks inside overlays so UI buttons (Play Again, Contact Me, email link) work correctly.
+  gameStage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".sc-overlay")) {
+      return;
+    }
+    if (gameOver) {
+      restartGame();
+    } else if (!hasStarted) {
+      startGame();
+    }
+    // during play we rely on keyboard + swipe only
+  });
+}
+
+function setupButtons() {
+  startButton.addEventListener("click", startGame);
+  restartButton.addEventListener("click", restartGame);
+  muteButton.addEventListener("click", toggleMute);
+
+  // allow clicking the scoreboard area to do nothing special
+}
+
+function setupKeyboard() {
+  window.addEventListener("keydown", handleKey, { passive: false });
+}
+
+function init() {
+  bestValue.textContent = String(bestScore);
+  resizeCanvas();
+  window.addEventListener("resize", () => {
+    resizeCanvas();
+  });
+
+  resetGame();
+  setupButtons();
+  setupKeyboard();
+  setupTouch();
+  setupPointerStart();
+
+  // kick the loop
+  animationFrame = window.requestAnimationFrame(loop);
+
+  // small idle pulse on food for first paint
+  setTimeout(() => {
+    if (!hasStarted && particles.length === 0) {
+      const fx = food.x * CELL + CELL / 2;
+      const fy = food.y * CELL + CELL / 2;
+      // non-audio visual only
+      for (let i = 0; i < 3; i++) {
+        particles.push({
+          x: fx + (Math.random() - 0.5) * 6,
+          y: fy + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: (Math.random() - 0.5) * 0.6,
+          life: 120 + Math.random() * 80,
+          maxLife: 200,
+          size: 1.6,
+          color: "rgba(246,179,108,0.5)"
+        });
+      }
+    }
+  }, 420);
+
+  // hint for first time visitors (no persist)
+  if (!bestScore) {
+    setTimeout(() => {
+      if (!hasStarted && gameHelp && !gameHelp.classList.contains("sc-help-hidden")) {
+        gameHelp.style.transition = "opacity 320ms ease";
+      }
+    }, 1800);
+  }
+
+  // Fix for background video freezing when using browser back/forward navigation.
+  // Browsers often suspend <video> elements when restoring pages from bfcache.
+  const bgVideo = document.querySelector('.sc-bg-video');
+  if (bgVideo) {
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && bgVideo.paused) {
+        bgVideo.play().catch(() => {});
+      }
+    });
+
+    // Also recover if the user switches tabs and returns.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && bgVideo.paused) {
+        bgVideo.play().catch(() => {});
+      }
+    });
+  }
+}
+
+init();

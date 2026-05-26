@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Games — Colin Ulmer</title>
+  <meta name="description" content="A couple of weird little games featuring Colin. Choose your chaos." />
+  <meta property="og:title" content="Games — Colin Ulmer" />
+  <meta property="og:site_name" content="Colin Ulmer" />
+  <meta property="og:description" content="A couple of weird little games featuring Colin. Choose your chaos." />
+  <meta property="og:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
+  <meta property="og:url" content="https://colinulmer.com/games/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Games — Colin Ulmer" />
+  <meta name="twitter:description" content="A couple of weird little games featuring Colin. Choose your chaos." />
+  <meta name="twitter:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
+  <link rel="icon" href="../assets/favicons/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../assets/favicons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="../assets/favicons/apple-touch-icon.png" sizes="180x180" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="games.css" />
+</head>
+<body>
+  <div class="gm-bg" aria-hidden="true">
+    <video
+      class="gm-bg-video"
+      src="../assets/videos/CU-DotCom-Splash-TMed.mp4"
+      poster="../assets/videos/StillFrame.webp"
+      autoplay
+      muted
+      loop
+      playsinline
+    ></video>
+    <div class="gm-bg-overlay"></div>
+    <div class="gm-bg-grid"></div>
+  </div>
+
+  <main class="gm-shell">
+    <header class="gm-header">
+      <p class="gm-kicker">Arcade</p>
+      <h1 class="gm-title">Choose Your Chaos</h1>
+      <p class="gm-subtitle">
+        A couple of questionable personal projects. Pick your poison.
+      </p>
+    </header>
+
+    <div class="gm-games">
+      <!-- Flappy Colin -->
+      <div class="gm-card">
+        <h2 class="gm-card-title">Flappy Colin</h2>
+        <p class="gm-card-desc">
+          Flap through an endless stream of deadlines, scope creep, and production disasters. 
+          How far can one man flap before everything falls apart?
+        </p>
+        <a class="gm-card-btn primary" href="../flappy-colin/">Play Flappy Colin</a>
+      </div>
+
+      <!-- Snake Colin -->
+      <div class="gm-card">
+        <h2 class="gm-card-title">Snake Colin</h2>
+        <p class="gm-card-desc">
+          Slither through an ever-growing backlog of features. Eat tickets, grow the scope, 
+          and try very hard not to eat your own tail.
+        </p>
+        <a class="gm-card-btn primary" href="../snake-colin/">Play Snake Colin</a>
+      </div>
+    </div>
+
+    <div class="gm-footer">
+      <a class="gm-back" href="../">← Back to the site</a>
+    </div>
+  </main>
+</body>
+</html>
