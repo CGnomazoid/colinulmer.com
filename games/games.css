@@ -191,20 +191,30 @@ body {
   margin-top: 3rem;
 }
 
-.gm-back {
+.gm-chip-exit {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.55rem 1rem;
+  min-height: 36px;
+  font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gm-muted);
   text-decoration: none;
-  transition: color 150ms ease;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 141, 116, 0.4);
+  background: rgba(255, 141, 116, 0.18);
+  color: #ff9a8a;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
 }
 
-.gm-back:hover {
-  color: var(--gm-accent);
+.gm-chip-exit:hover {
+  background: rgba(255, 141, 116, 0.3);
+  border-color: rgba(255, 141, 116, 0.65);
+  color: #ffcfc5;
+  transform: translateY(-1px);
 }
 
 @media (max-width: 520px) {
