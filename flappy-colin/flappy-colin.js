@@ -120,6 +120,11 @@ const gameState = {
 
 const audioCtx = window.AudioContext ? new window.AudioContext() : null;
 const prefersCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function isReducedMotion() {
+  return prefersReducedMotion.matches;
+}
 
 faceImage.addEventListener("load", () => {
   faceSpriteBounds = getOpaqueImageBounds(faceImage);
@@ -205,9 +210,15 @@ function resetGame() {
   bestValue.textContent = String(bestScore);
   gameOverOverlay.classList.add("fc-hidden");
   startOverlay.classList.remove("fc-hidden");
-  gameHelp.innerHTML = prefersCoarsePointer
-    ? "Tap anywhere to flap. Tap <kbd>Play Again</kbd> after a crash."
-    : "Press <kbd>Space</kbd>, click, or tap to flap. Press <kbd>R</kbd> to restart.";
+  if (isReducedMotion()) {
+    gameHelp.innerHTML = prefersCoarsePointer
+      ? "Tap anywhere to flap. Animations and sound reduced."
+      : "Press <kbd>Space</kbd>, click, or tap to flap. Animations and sound reduced.";
+  } else {
+    gameHelp.innerHTML = prefersCoarsePointer
+      ? "Tap anywhere to flap. Tap <kbd>Play Again</kbd> after a crash."
+      : "Press <kbd>Space</kbd>, click, or tap to flap. Press <kbd>R</kbd> to restart.";
+  }
   gameHelp.classList.remove("fc-help-hidden");
   updateScoreEmailLink();
 }
@@ -245,6 +256,7 @@ function flap() {
 }
 
 function spawnBurst(x, y, count, color) {
+  if (isReducedMotion()) return; // Respect reduced motion - no particles
   for (let i = 0; i < count; i += 1) {
     gameState.particles.push({
       x,
@@ -399,7 +411,8 @@ function update(timestamp) {
 }
 
 function drawBackground(timestamp) {
-  const drift = timestamp * 0.02;
+  const motionScale = isReducedMotion() ? 0.08 : 1;
+  const drift = timestamp * 0.02 * motionScale;
   for (let i = 0; i < 4; i += 1) {
     const x = (gameWidth * 0.2 * i + drift * (0.3 + i * 0.08)) % (gameWidth + 260) - 180;
     const y = 140 + i * 120;
@@ -408,7 +421,7 @@ function drawBackground(timestamp) {
 
   ctx.globalAlpha = 0.24;
   gameState.skyline.forEach((building, index) => {
-    const shift = (timestamp * 0.012 * (index % 2 === 0 ? 1 : -1)) % (gameWidth + 200);
+    const shift = (timestamp * 0.012 * motionScale * (index % 2 === 0 ? 1 : -1)) % (gameWidth + 200);
     const x = ((building.x - shift) % (gameWidth + 200)) - 120;
 
     ctx.fillStyle = "rgba(7, 14, 23, 0.95)";
@@ -444,8 +457,9 @@ function drawBackground(timestamp) {
 
   ctx.strokeStyle = "rgba(37, 42, 48, 0.42)";
   ctx.lineWidth = 3;
+  const bgSeamMotion = isReducedMotion() ? 0.015 : 0.08;
   for (let x = 0; x <= gameWidth; x += 170) {
-    const seamX = x - (timestamp * 0.08) % 170;
+    const seamX = x - (timestamp * bgSeamMotion) % 170;
     ctx.beginPath();
     ctx.moveTo(seamX, gameHeight - groundHeight);
     ctx.lineTo(seamX, gameHeight);
@@ -497,7 +511,8 @@ function drawPipe(pipe) {
 
 function drawBird(timestamp) {
   const bird = gameState.bird;
-  const bob = !hasStarted && !gameOver ? Math.sin(timestamp * 0.004) * 12 : 0;
+  const bobAmount = isReducedMotion() ? 0 : 12;
+  const bob = !hasStarted && !gameOver ? Math.sin(timestamp * 0.004) * bobAmount : 0;
 
   ctx.save();
   ctx.translate(bird.x, bird.y + bob);
@@ -572,10 +587,11 @@ function render(timestamp) {
   ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
   ctx.fillRect(0, groundY, stageWidth, 6);
 
+  const seamMotion = isReducedMotion() ? 0.015 : 0.08;
   ctx.strokeStyle = "rgba(37, 42, 48, 0.42)";
   ctx.lineWidth = 3;
   for (let x = 0; x <= stageWidth; x += 170) {
-    const seamX = x - (timestamp * 0.08 % 170);
+    const seamX = x - (timestamp * seamMotion % 170);
     ctx.beginPath();
     ctx.moveTo(seamX, groundY);
     ctx.lineTo(seamX, stageHeight);
@@ -613,16 +629,16 @@ function loop(timestamp) {
   const delta = timestamp - lastFrameTime;
   lastFrameTime = timestamp;
 
-  if (delta < 60) {
-    update(timestamp);
-  }
+  // Always run update for consistent physics/collision even on janky frames.
+  // Previous "delta < 60" guard could skip updates during lag, causing missed collisions.
+  update(timestamp);
 
   render(timestamp);
   animationFrame = window.requestAnimationFrame(loop);
 }
 
 function playTone(frequency, duration, type, volume) {
-  if (muted || !audioCtx) {
+  if (muted || !audioCtx || isReducedMotion()) {
     return;
   }
 

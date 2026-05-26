@@ -369,7 +369,7 @@ textarea {
 }
 
 #view-about .story-block p {
-  font-size: 0.94rem;
+  font-size: 0.98rem;
   line-height: 1.65;
 }
 
@@ -690,13 +690,14 @@ textarea {
     left: 1.25rem;
     right: 1.25rem;
     top: auto;
-    bottom: 1.25rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
     justify-content: center;
     flex-wrap: wrap;
   }
 
   .site-nav {
     left: 50%;
+    top: calc(1.25rem + env(safe-area-inset-top));
     transform: translate(-50%, -0.4rem);
   }
 
@@ -719,7 +720,7 @@ textarea {
   #view-contact {
     align-items: flex-start;
     padding-top: 5rem;
-    padding-bottom: 6.5rem;
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
   }
 
   .projects-grid,
@@ -763,6 +764,7 @@ textarea {
 @media (max-width: 700px) {
   .view {
     padding: 1rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   }
 
   .hero-shell {
@@ -791,7 +793,13 @@ textarea {
   }
 
   .hero-actions {
-    gap: 0.55rem;
+    gap: 0.45rem;
+  }
+
+  .hero-actions .nav-chip {
+    min-height: 42px;
+    padding: 0.6rem 1rem;
+    font-size: 0.7rem;
   }
 
   .top-nav,
@@ -818,6 +826,10 @@ textarea {
     border-radius: 20px;
   }
 
+  .story-block {
+    padding: 1.1rem;
+  }
+
   .project-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
@@ -827,12 +839,27 @@ textarea {
     display: none;
   }
 
+  /* Make captions always visible on touch/mobile since hover doesn't work reliably */
+  .project-gallery-caption {
+    opacity: 1;
+    transform: none;
+    font-size: 0.62rem;
+    padding: 0.5rem 0.6rem;
+    background: linear-gradient(to top, rgba(8, 12, 18, 0.96), rgba(8, 12, 18, 0.85) 60%, rgba(8, 12, 18, 0));
+  }
+
+  /* Disable hover scale on mobile/touch — it feels bad and doesn't add value */
+  .project-gallery-item:hover .project-gallery-media,
+  .project-gallery-item:focus-within .project-gallery-media {
+    transform: none;
+  }
+
   .project-card {
     min-height: 240px;
   }
 
   .contact-card {
-    min-height: 124px;
+    min-height: 132px;
     padding: 1rem;
   }
 
@@ -842,7 +869,7 @@ textarea {
   }
 
   .contact-action-btn {
-    min-height: 34px;
+    min-height: 40px;
     padding: 0.44rem 0.72rem;
     font-size: 0.72rem;
   }
@@ -889,4 +916,5 @@ textarea {
   .project-gallery-media {
     transform: none !important;
   }
+
 }
