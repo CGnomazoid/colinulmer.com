@@ -337,7 +337,9 @@ function renderProject(slug) {
                         muted
                         loop
                         playsinline
-                        preload="none"
+                        preload="metadata"
+                        width="1200"
+                        height="900"
                         aria-label="${safeTitle} video ${index + 1}"
                       ></video>
                     `
@@ -346,8 +348,11 @@ function renderProject(slug) {
                         class="project-gallery-media"
                         src="${src}"
                         alt="${alt}"
+                        width="1200"
+                        height="900"
                         loading="lazy"
                         decoding="async"
+                        fetchpriority="low"
                       />
                     `
                 }
@@ -582,3 +587,88 @@ async function copyValueToClipboard(button) {
     status.textContent = "Could not copy. Please copy the text manually.";
   }
 }
+
+// Respect prefers-reduced-motion: only load and play the decorative background video
+// when the user has not requested reduced motion. This avoids unnecessary network requests.
+(function setupBackgroundVideo() {
+  const video = document.querySelector(".bg-video");
+  if (!video) return;
+
+  const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function shouldPlayVideo() {
+    return !mediaQuery.matches;
+  }
+
+  function loadAndPlayVideo() {
+    if (video.src) return; // already loaded
+
+    const src = video.dataset.src;
+    const poster = video.dataset.poster;
+
+    if (poster) video.poster = poster;
+    if (src) {
+      video.src = src;
+      video.preload = "metadata";
+      // Autoplay muted is allowed; play() call helps on some browsers
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    }
+  }
+
+  function updateVideoForMotion() {
+    if (shouldPlayVideo()) {
+      loadAndPlayVideo();
+    } else {
+      // Pause + remove src to stop any in-flight request and free resources
+      video.pause();
+      if (video.src) {
+        video.removeAttribute("src");
+        video.load(); // reset network state
+      }
+    }
+  }
+
+  // Initial decision
+  updateVideoForMotion();
+
+  // React to OS/browser setting changes
+  if (typeof mediaQuery.addEventListener === "function") {
+    mediaQuery.addEventListener("change", updateVideoForMotion);
+  } else if (typeof mediaQuery.addListener === "function") {
+    mediaQuery.addListener(updateVideoForMotion);
+  }
+
+  // Fix for background video freezing when using browser back/forward button.
+  // Browsers often restore pages from bfcache (back/forward cache), which suspends
+  // <video> elements. We detect this with the 'pageshow' event + persisted flag.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && shouldPlayVideo()) {
+      // Page was restored from bfcache — the video is likely frozen.
+      if (video.paused) {
+        // Try a simple play() first (fastest, no re-buffering).
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            // If play() fails (rare on bfcache restore), do a full reload of the source.
+            const currentSrc = video.src || video.dataset.src;
+            if (currentSrc) {
+              video.src = currentSrc;
+              video.play().catch(() => {});
+            }
+          });
+        }
+      }
+    }
+  });
+
+  // Also handle tab visibility changes (user switches tabs and returns).
+  // Some browsers pause decorative videos when the page is hidden.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && shouldPlayVideo() && video.paused) {
+      video.play().catch(() => {});
+    }
+  });
+})();

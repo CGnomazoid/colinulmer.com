@@ -1,0 +1,28 @@
+{
+  "name": "Colin Ulmer — Creative Technologist",
+  "short_name": "Colin Ulmer",
+  "description": "Colin Ulmer is a Creative Technologist based in Redmond, WA, crafting immersive experiences where software, hardware, and story meet.",
+  "start_url": "/",
+  "display": "minimal-ui",
+  "background_color": "#0a0e14",
+  "theme_color": "#0a0e14",
+  "icons": [
+    {
+      "src": "assets/favicons/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/favicons/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/favicons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
