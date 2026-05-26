@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Snake Colin</title>
+  <meta
+    name="description"
+    content="A classic snake game where Colin slithers through a backlog of features without eating his own tail."
+  />
+  <meta property="og:title" content="Snake Colin" />
+  <meta property="og:site_name" content="Colin Ulmer" />
+  <meta property="og:description" content="A classic snake game where Colin slithers through a backlog of features without eating his own tail." />
+  <meta property="og:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
+  <meta property="og:url" content="https://colinulmer.com/snake-colin" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
+  <!-- Modern favicon set -->
+  <link rel="icon" href="../assets/favicons/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../assets/favicons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="../assets/favicons/favicon-16.png" sizes="16x16" type="image/png" />
+  <link rel="apple-touch-icon" href="../assets/favicons/apple-touch-icon.png" sizes="180x180" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="snake-colin.css" />
+</head>
+<body>
+  <div class="sc-bg" aria-hidden="true">
+    <video
+      class="sc-bg-video"
+      src="../assets/videos/CU-DotCom-Splash-TMed.mp4"
+      poster="../assets/videos/StillFrame.webp"
+      autoplay
+      muted
+      loop
+      playsinline
+    ></video>
+    <div class="sc-bg-overlay"></div>
+    <div class="sc-bg-grid"></div>
+    <div class="sc-orb sc-orb-a"></div>
+    <div class="sc-orb sc-orb-b"></div>
+  </div>
+
+  <main class="sc-shell">
+    <section class="sc-stage-wrap glass">
+      <div class="sc-scoreboard" aria-label="Scoreboard">
+        <div class="sc-stat">
+          <span class="sc-stat-label">Features Eaten</span>
+          <strong id="scoreValue">0</strong>
+        </div>
+        <div class="sc-stat">
+          <span class="sc-stat-label">Longest Creep</span>
+          <strong id="bestValue">0</strong>
+        </div>
+        <div class="sc-stat">
+          <span class="sc-stat-label">Colin's Record</span>
+          <strong>31</strong>
+        </div>
+      </div>
+
+      <div class="sc-stage" id="gameStage">
+        <canvas id="gameCanvas" width="640" height="640" aria-label="Snake Colin game area"></canvas>
+
+        <button class="sc-audio-toggle" id="muteButton" type="button" aria-label="Mute sound effects" aria-pressed="false">
+          <svg class="sc-audio-icon sc-audio-icon-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 14h4l5 4V6L8 10H4z"></path>
+            <path d="M16 9a5 5 0 0 1 0 6"></path>
+            <path d="M18.5 6.5a8.5 8.5 0 0 1 0 11"></path>
+          </svg>
+          <svg class="sc-audio-icon sc-audio-icon-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 14h4l5 4V6L8 10H4z"></path>
+            <path d="M16 8l4 8"></path>
+            <path d="M20 8l-4 8"></path>
+          </svg>
+        </button>
+
+        <p class="sc-help" id="gameHelp">Arrow keys or WASD to steer. Swipe on touch. Eat features. Don't eat your tail.</p>
+
+        <div class="sc-overlay sc-start" id="startOverlay">
+          <div class="sc-overlay-card">
+            <p class="sc-overlay-kicker">Feature Creep</p>
+            <h2>Don't Let The Scope<br />Eat Your Weekend</h2>
+            <button class="sc-button sc-button-launch" id="startButton" type="button">Begin Slither</button>
+          </div>
+        </div>
+
+        <div class="sc-overlay sc-hidden" id="gameOverOverlay">
+          <div class="sc-overlay-card">
+            <p class="sc-overlay-kicker">Postmortem</p>
+            <h2 id="gameOverTitle">Perhaps you don&apos;t have what it takes to be me, so maybe I should join your team?</h2>
+            <div class="sc-overlay-actions">
+              <button class="sc-button sc-button-launch" id="restartButton" type="button">Play Again</button>
+              <a class="sc-button" href="../#contact">Contact Me</a>
+            </div>
+            <a class="sc-overlay-link" id="scoreEmailLink" href="mailto:me@colinulmer.com">Email Colin My Score</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <a class="sc-chip sc-chip-exit" href="../">Back To My Site</a>
+  </main>
+
+  <script src="snake-colin.js"></script>
+</body>
+</html>
