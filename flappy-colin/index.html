@@ -101,5 +101,79 @@
   </main>
 
   <script src="flappy-colin.js"></script>
+
+  <!-- Mobile / Tablet warning modal -->
+  <div class="mobile-warn" id="mobileWarn" aria-hidden="true" role="dialog" aria-labelledby="mobileWarnTitle" aria-modal="true">
+    <div class="mobile-warn-backdrop"></div>
+    <div class="mobile-warn-card">
+      <button class="mobile-warn-close" aria-label="Close warning" type="button">×</button>
+      <h2 id="mobileWarnTitle">Desktop Recommended</h2>
+      <p>Flappy Colin was built for desktop browsers with a keyboard and mouse.</p>
+      <p class="mobile-warn-reco">It doesn't work well on phones or tablets. For the full chaotic experience, please come back on a desktop or laptop.</p>
+      <div class="mobile-warn-actions">
+        <button class="mobile-warn-btn primary" id="mobileWarnDismiss" type="button">Got it</button>
+        <a class="mobile-warn-btn" href="../">Back to Site</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    function isMobileOrTablet() {
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+      var hasTouch = 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
+      if (hasTouch && window.innerWidth < 1024) return true;
+      var ua = (navigator.userAgent || navigator.vendor || '').toLowerCase();
+      if (/iphone|ipod|android.*mobile|windows phone|blackberry|iemobile|opera mini/i.test(ua)) return true;
+      if (/ipad|tablet/i.test(ua)) return true;
+      if (hasTouch && window.innerWidth >= 768 && window.innerWidth < 1200) return true;
+      return false;
+    }
+
+    function showMobileWarning() {
+      var modal = document.getElementById('mobileWarn');
+      if (!modal) return;
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden', 'false');
+      var closeBtn = modal.querySelector('.mobile-warn-close');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function hideMobileWarning() {
+      var modal = document.getElementById('mobileWarn');
+      if (!modal) return;
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function init() {
+      if (!isMobileOrTablet()) return;
+      setTimeout(showMobileWarning, 420);
+
+      var modal = document.getElementById('mobileWarn');
+      if (!modal) return;
+
+      var close = modal.querySelector('.mobile-warn-close');
+      var dismiss = modal.querySelector('#mobileWarnDismiss');
+      var backdrop = modal.querySelector('.mobile-warn-backdrop');
+
+      if (close) close.addEventListener('click', hideMobileWarning);
+      if (dismiss) dismiss.addEventListener('click', hideMobileWarning);
+      if (backdrop) backdrop.addEventListener('click', hideMobileWarning);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.getAttribute('aria-hidden') === 'false') {
+          hideMobileWarning();
+        }
+      }, { once: true });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
 </body>
 </html>
