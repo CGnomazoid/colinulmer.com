@@ -143,7 +143,6 @@ function startGame() {
 
 function restartGame() {
   resetGame();
-  // auto start on restart click for flow
   startGame();
 }
 
@@ -449,6 +448,12 @@ function draw(timestamp) {
 }
 
 function loop(timestamp) {
+  animationFrame = window.requestAnimationFrame(loop);
+
+  if (document.hidden) {
+    return;
+  }
+
   const now = timestamp || performance.now();
 
   if (hasStarted && !gameOver && !paused) {
@@ -460,7 +465,6 @@ function loop(timestamp) {
 
   draw(now);
   lastFrameTime = now;
-  animationFrame = window.requestAnimationFrame(loop);
 }
 
 function playTone(frequency, duration, type, volume) {
@@ -627,8 +631,6 @@ function setupButtons() {
   startButton.addEventListener("click", startGame);
   restartButton.addEventListener("click", restartGame);
   muteButton.addEventListener("click", toggleMute);
-
-  // allow clicking the scoreboard area to do nothing special
 }
 
 function setupKeyboard() {
@@ -648,15 +650,12 @@ function init() {
   setupTouch();
   setupPointerStart();
 
-  // kick the loop
   animationFrame = window.requestAnimationFrame(loop);
 
-  // small idle pulse on food for first paint
   setTimeout(() => {
     if (!hasStarted && particles.length === 0) {
       const fx = food.x * CELL + CELL / 2;
       const fy = food.y * CELL + CELL / 2;
-      // non-audio visual only
       for (let i = 0; i < 3; i++) {
         particles.push({
           x: fx + (Math.random() - 0.5) * 6,
@@ -671,33 +670,6 @@ function init() {
       }
     }
   }, 420);
-
-  // hint for first time visitors (no persist)
-  if (!bestScore) {
-    setTimeout(() => {
-      if (!hasStarted && gameHelp && !gameHelp.classList.contains("sc-help-hidden")) {
-        gameHelp.style.transition = "opacity 320ms ease";
-      }
-    }, 1800);
-  }
-
-  // Fix for background video freezing when using browser back/forward navigation.
-  // Browsers often suspend <video> elements when restoring pages from bfcache.
-  const bgVideo = document.querySelector('.sc-bg-video');
-  if (bgVideo) {
-    window.addEventListener('pageshow', (event) => {
-      if (event.persisted && bgVideo.paused) {
-        bgVideo.play().catch(() => {});
-      }
-    });
-
-    // Also recover if the user switches tabs and returns.
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && bgVideo.paused) {
-        bgVideo.play().catch(() => {});
-      }
-    });
-  }
 }
 
 init();

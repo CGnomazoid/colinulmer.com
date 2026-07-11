@@ -80,12 +80,12 @@ const PROJECTS = {
     ],
     gallery: [
       {
-        src: "assets/images/horizon-lounge/DD59064C-944D-4FE6-BB43-5C34969BDDC3 Large.webp",
-        alt: "SuperBowl Week look for the Horizon Lounge miniature skyline installation at The Gallery",
-        caption: "SuperBowl Week look for the Horizon Lounge miniature skyline installation at The Gallery"
+        src: "assets/images/horizon-lounge/horizon-superbowl.webp",
+        alt: "Super Bowl week look for the Horizon Lounge miniature skyline installation at The Gallery",
+        caption: "Super Bowl week look for the Horizon Lounge miniature skyline installation at The Gallery"
       },
       {
-        src: "assets/images/horizon-lounge/IMG_1381 Large.webp",
+        src: "assets/images/horizon-lounge/horizon-night.webp",
         alt: "Skyline Bar comes alive at night",
         caption: "Skyline Bar comes alive at night"
       },
@@ -96,18 +96,18 @@ const PROJECTS = {
       },
       {
         src: "assets/images/horizon-lounge/IMG_0667.webp",
-        alt: "3d Printed 'mini-city' for Horizon Lounge",
-        caption: "3d Printed 'mini-city' for Horizon Lounge."
+        alt: "3D printed mini-city for Horizon Lounge",
+        caption: "3D printed mini-city for Horizon Lounge."
       },
       {
         src: "assets/images/horizon-lounge/IMG_1421.webp",
-        alt: "First test stand-up of one corner of the Horizon Lounge miniature city, full painted.",
-        caption: "First test stand-up of one corner of the Horizon Lounge miniature city, full painted."
+        alt: "First test stand-up of one corner of the Horizon Lounge miniature city, fully painted.",
+        caption: "First test stand-up of one corner of the Horizon Lounge miniature city, fully painted."
       },
       {
-        src: "assets/images/horizon-lounge/Screenshot 2024-03-06 at 2.47.59\u202fPM.webp",
-        alt: "3D render of one corner of the miniature city model in AutoDesk Maya (designed and modelled by me)",
-        caption: "3D render of one corner of the miniature city model in AutoDesk Maya (designed and modelled by me)"
+        src: "assets/images/horizon-lounge/horizon-maya-render.webp",
+        alt: "3D render of one corner of the miniature city model in Autodesk Maya (designed and modelled by me)",
+        caption: "3D render of one corner of the miniature city model in Autodesk Maya (designed and modelled by me)"
       }
     ],
     meta: [
@@ -261,6 +261,7 @@ function activateView(view, slug) {
     backDestination = "projects";
     navBack.textContent = "← Projects";
   } else {
+    teardownProjectMedia();
     backDestination = "home";
     navBack.textContent = "← Home";
   }
@@ -332,12 +333,11 @@ function renderProject(slug) {
                     ? `
                       <video
                         class="project-gallery-media"
-                        src="${src}"
-                        autoplay
+                        data-src="${src}"
                         muted
                         loop
                         playsinline
-                        preload="metadata"
+                        preload="none"
                         width="1200"
                         height="900"
                         aria-label="${safeTitle} video ${index + 1}"
@@ -365,6 +365,7 @@ function renderProject(slug) {
     `
     : "";
 
+  teardownProjectMedia();
   document.getElementById("projectCard").innerHTML = `
     <div class="project-header">
       <p class="project-eyebrow">${escapeHtml(project.eyebrow)}</p>
@@ -378,8 +379,77 @@ function renderProject(slug) {
     ${galleryHtml}
     ${body2Html ? `<div class="project-body">${body2Html}</div>` : ""}
   `;
+  setupProjectMedia();
 
   return true;
+}
+
+let projectMediaObserver = null;
+
+function teardownProjectMedia() {
+  if (projectMediaObserver) {
+    projectMediaObserver.disconnect();
+    projectMediaObserver = null;
+  }
+
+  const card = document.getElementById("projectCard");
+  if (!card) return;
+
+  card.querySelectorAll("video.project-gallery-media").forEach((video) => {
+    video.pause();
+    if (video.getAttribute("src")) {
+      video.removeAttribute("src");
+      video.load();
+    }
+  });
+}
+
+function setupProjectMedia() {
+  const card = document.getElementById("projectCard");
+  if (!card) return;
+
+  const videos = card.querySelectorAll("video.project-gallery-media[data-src]");
+  if (!videos.length) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function loadVideo(video) {
+    const src = video.dataset.src;
+    if (!src || video.getAttribute("src")) return;
+    video.src = src;
+  }
+
+  function playSafely(video) {
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {});
+    }
+  }
+
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    videos.forEach((video) => {
+      loadVideo(video);
+      if (!reduceMotion) playSafely(video);
+    });
+    return;
+  }
+
+  projectMediaObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        if (entry.isIntersecting) {
+          loadVideo(video);
+          playSafely(video);
+        } else {
+          video.pause();
+        }
+      });
+    },
+    { root: null, rootMargin: "120px 0px", threshold: 0.15 }
+  );
+
+  videos.forEach((video) => projectMediaObserver.observe(video));
 }
 
 function renderNdaCards() {
@@ -561,18 +631,12 @@ document.getElementById("navBack").addEventListener("click", () => {
 
 document.getElementById("ndaUnlockForm").addEventListener("submit", handleNdaUnlockSubmit);
 
-
 window.addEventListener("popstate", (event) => {
   const route = event.state
     ? normalizeRoute(event.state.view, event.state.slug)
     : parseHashRoute();
   activateView(route.view, route.slug);
 });
-
-const initialRoute = parseHashRoute();
-history.replaceState(initialRoute, "", makeHash(initialRoute.view, initialRoute.slug));
-activateView(initialRoute.view, initialRoute.slug);
-renderNdaCards();
 
 async function copyValueToClipboard(button) {
   const value = button.dataset.copyValue;
@@ -581,94 +645,26 @@ async function copyValueToClipboard(button) {
   if (!status || !value) return;
 
   try {
-    await navigator.clipboard.writeText(value);
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = value;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
     status.textContent = "Copied to clipboard.";
   } catch {
     status.textContent = "Could not copy. Please copy the text manually.";
   }
 }
 
-// Respect prefers-reduced-motion: only load and play the decorative background video
-// when the user has not requested reduced motion. This avoids unnecessary network requests.
-(function setupBackgroundVideo() {
-  const video = document.querySelector(".bg-video");
-  if (!video) return;
-
-  const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  function shouldPlayVideo() {
-    return !mediaQuery.matches;
-  }
-
-  function loadAndPlayVideo() {
-    if (video.src) return; // already loaded
-
-    const src = video.dataset.src;
-    const poster = video.dataset.poster;
-
-    if (poster) video.poster = poster;
-    if (src) {
-      video.src = src;
-      video.preload = "metadata";
-      // Autoplay muted is allowed; play() call helps on some browsers
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
-      }
-    }
-  }
-
-  function updateVideoForMotion() {
-    if (shouldPlayVideo()) {
-      loadAndPlayVideo();
-    } else {
-      // Pause + remove src to stop any in-flight request and free resources
-      video.pause();
-      if (video.src) {
-        video.removeAttribute("src");
-        video.load(); // reset network state
-      }
-    }
-  }
-
-  // Initial decision
-  updateVideoForMotion();
-
-  // React to OS/browser setting changes
-  if (typeof mediaQuery.addEventListener === "function") {
-    mediaQuery.addEventListener("change", updateVideoForMotion);
-  } else if (typeof mediaQuery.addListener === "function") {
-    mediaQuery.addListener(updateVideoForMotion);
-  }
-
-  // Fix for background video freezing when using browser back/forward button.
-  // Browsers often restore pages from bfcache (back/forward cache), which suspends
-  // <video> elements. We detect this with the 'pageshow' event + persisted flag.
-  window.addEventListener("pageshow", (event) => {
-    if (event.persisted && shouldPlayVideo()) {
-      // Page was restored from bfcache — the video is likely frozen.
-      if (video.paused) {
-        // Try a simple play() first (fastest, no re-buffering).
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(() => {
-            // If play() fails (rare on bfcache restore), do a full reload of the source.
-            const currentSrc = video.src || video.dataset.src;
-            if (currentSrc) {
-              video.src = currentSrc;
-              video.play().catch(() => {});
-            }
-          });
-        }
-      }
-    }
-  });
-
-  // Also handle tab visibility changes (user switches tabs and returns).
-  // Some browsers pause decorative videos when the page is hidden.
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && shouldPlayVideo() && video.paused) {
-      video.play().catch(() => {});
-    }
-  });
-})();
+const initialRoute = parseHashRoute();
+history.replaceState(initialRoute, "", makeHash(initialRoute.view, initialRoute.slug));
+activateView(initialRoute.view, initialRoute.slug);
+renderNdaCards();

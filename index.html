@@ -24,10 +24,10 @@
   <link rel="apple-touch-icon" href="assets/favicons/apple-touch-icon.png" sizes="180x180" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preload" as="image" href="assets/videos/StillFrame.webp" />
-  <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="bg-video-wrap" aria-hidden="true">
@@ -62,11 +62,11 @@
           <h1 class="hero-title" id="home-title">Crafting immersive experiences where software, hardware, and story meet.</h1>
         </div>
         <div class="hero-actions">
-          <button class="nav-chip hero-action" data-nav="about" type="button">About</button>
-          <button class="nav-chip hero-action" data-nav="projects" type="button">Projects</button>
-          <a class="nav-chip hero-action game-link" href="games/">Play a Game</a>
-          <button class="nav-chip hero-action" data-nav="contact" type="button">Contact</button>
-          <a class="nav-chip hero-action" href="mailto:me@colinulmer.com?subject=Let%27s%20talk">Email</a>
+          <button class="nav-chip" data-nav="about" type="button">About</button>
+          <button class="nav-chip" data-nav="projects" type="button">Projects</button>
+          <a class="nav-chip game-link" href="games/">Play a Game</a>
+          <button class="nav-chip" data-nav="contact" type="button">Contact</button>
+          <a class="nav-chip" href="mailto:me@colinulmer.com?subject=Let%27s%20talk">Email Me</a>
         </div>
       </div>
     </section>
@@ -75,11 +75,6 @@
       <div class="panel">
         <div class="panel-intro">
           <h2 class="panel-kicker" id="about-title">About</h2>
-          <div class="panel-actions">
-            <a class="nav-chip" href="assets/docs/Colin%20Ulmer%20Resume%20Q1-2026.pdf" target="_blank" rel="noopener">Resume</a>
-            <button class="nav-chip" data-nav="contact" type="button">Contact</button>
-            <a class="nav-chip" href="mailto:me@colinulmer.com">Email</a>
-          </div>
         </div>
 
         <div class="story-grid">
@@ -106,12 +101,11 @@
 
           <article class="story-block">
             <p>
-              Starting out as a digital artist at <strong>Mousetrappe</strong>, I bring years of experience
-              crafting exceptional visuals for world class theme parks and immersive experiences around the
-              world for clients such as <strong>Disney</strong>, <strong>The Hollywood Bowl</strong>, and
-              <strong>Hudson Yards New York</strong>. I worked in various capacities through the production
-              pipeline &mdash; from asset artist to compositing to on-site installation &mdash; and learned
-              a great deal about how to make exceptional visuals for world class entertainment experiences.
+              Starting out as a digital artist at <strong>Mousetrappe</strong>, I spent years crafting visuals
+              for world-class theme parks and immersive experiences for clients such as <strong>Disney</strong>,
+              <strong>The Hollywood Bowl</strong>, and <strong>Hudson Yards New York</strong>. I worked across
+              the production pipeline &mdash; from asset artist to compositing to on-site installation &mdash;
+              and learned how exceptional entertainment experiences actually get built.
             </p>
           </article>
 
@@ -185,8 +179,8 @@
 
     <section class="view" id="view-projects" aria-labelledby="projects-title">
       <div class="panel">
-        <div class="panel-intro panel-intro-compact">
-          <h2 class="panel-kicker" id="projects-title">Selected Work</h2>
+        <div class="panel-intro">
+          <h2 class="panel-kicker" id="projects-title">Projects</h2>
         </div>
 
         <div class="projects-grid">
@@ -244,7 +238,7 @@
           <article class="contact-card">
             <span class="contact-label">LinkedIn</span>
             <div class="contact-card-actions">
-              <a class="contact-action-btn nav-chip" href="https://www.linkedin.com/in/colinulmer/" target="_blank" rel="noopener">Visit LinkedIn</a>
+              <a class="contact-action-btn nav-chip" href="https://www.linkedin.com/in/colinulmer/" target="_blank" rel="noopener noreferrer">Visit LinkedIn</a>
               <button class="contact-action-btn nav-chip" type="button" data-copy-value="https://www.linkedin.com/in/colinulmer/">Copy Link</button>
             </div>
             <p class="contact-copy-status" aria-live="polite"></p>
@@ -252,7 +246,7 @@
           <article class="contact-card">
             <span class="contact-label">GitHub</span>
             <div class="contact-card-actions">
-              <a class="contact-action-btn nav-chip" href="https://github.com/cgnomazoid" target="_blank" rel="noopener">Visit GitHub</a>
+              <a class="contact-action-btn nav-chip" href="https://github.com/cgnomazoid" target="_blank" rel="noopener noreferrer">Visit GitHub</a>
               <button class="contact-action-btn nav-chip" type="button" data-copy-value="https://github.com/cgnomazoid">Copy Link</button>
             </div>
             <p class="contact-copy-status" aria-live="polite"></p>
@@ -266,6 +260,7 @@
     </section>
   </main>
 
+  <script src="assets/js/decorative-video.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

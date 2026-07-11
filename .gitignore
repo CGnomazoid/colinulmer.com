@@ -1,20 +1,21 @@
 # macOS
 .DS_Store
 
-# Ignore large media files from git tracking (add them manually or via LFS)
+# Large splash video stays out of git (deployed separately / already on host)
 assets/videos/*.mp4
 assets/videos/*.mov
 assets/videos/*.webm
-assets/images/*.jpg
-assets/images/*.jpeg
-assets/images/*.png
-assets/images/*.webp
-assets/images/*.gif
-assets/images/*.avif
 
-# Exceptions
-!assets/images/Thumbnail.webp
+# Source / export formats under images — prefer webp in the tree
+assets/images/**/*.jpg
+assets/images/**/*.jpeg
+assets/images/**/*.png
+assets/images/**/*.gif
+assets/images/**/*.avif
+
+# Local tooling / editor noise
 .aider*
+.claude/
 
 # Node / test tooling
 node_modules/

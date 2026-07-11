@@ -12,11 +12,12 @@
   <meta property="og:site_name" content="Colin Ulmer" />
   <meta property="og:description" content="A weird little arcade page where Colin attempts to flap past deadlines, scope creep, and immersive chaos." />
   <meta property="og:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
-  <meta property="og:url" content="https://colinulmer.com/flappy-colin" />
+  <meta property="og:url" content="https://colinulmer.com/flappy-colin/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
-  <!-- Modern favicon set -->
+  <meta name="theme-color" content="#08111a" />
+  <link rel="canonical" href="https://colinulmer.com/flappy-colin/" />
   <link rel="icon" href="../assets/favicons/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="../assets/favicons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="icon" href="../assets/favicons/favicon-16.png" sizes="16x16" type="image/png" />
@@ -24,19 +25,20 @@
   <link rel="manifest" href="../manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/mobile-warn.css" />
   <link rel="stylesheet" href="flappy-colin.css" />
 </head>
 <body>
   <div class="fc-bg" aria-hidden="true">
     <video
       class="fc-bg-video"
-      src="../assets/videos/CU-DotCom-Splash-TMed.mp4"
-      poster="../assets/videos/StillFrame.webp"
-      autoplay
+      data-src="../assets/videos/CU-DotCom-Splash-TMed.mp4"
+      data-poster="../assets/videos/StillFrame.webp"
       muted
       loop
       playsinline
+      preload="none"
     ></video>
     <div class="fc-bg-overlay"></div>
     <div class="fc-bg-grid"></div>
@@ -78,9 +80,8 @@
 
         <div class="fc-overlay fc-start" id="startOverlay">
           <div class="fc-overlay-card">
-            <p class="fc-overlay-kicker">Pre-Production Chaos</p>
             <h2>See What It&apos;s Like<br />To Be Me</h2>
-            <button class="fc-button fc-button-launch" id="startButton" type="button">Launch Run</button>
+            <button class="fc-button fc-button-launch" id="startButton" type="button">PLAY GAME</button>
           </div>
         </div>
 
@@ -97,12 +98,9 @@
         </div>
       </div>
     </section>
-    <a class="fc-chip fc-chip-exit" href="../">Back To My Site</a>
+    <a class="fc-chip fc-chip-exit" href="../games/">← Games</a>
   </main>
 
-  <script src="flappy-colin.js"></script>
-
-  <!-- Mobile / Tablet warning modal -->
   <div class="mobile-warn" id="mobileWarn" aria-hidden="true" role="dialog" aria-labelledby="mobileWarnTitle" aria-modal="true">
     <div class="mobile-warn-backdrop"></div>
     <div class="mobile-warn-card">
@@ -117,63 +115,8 @@
     </div>
   </div>
 
-  <script>
-  (function () {
-    function isMobileOrTablet() {
-      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
-      var hasTouch = 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
-      if (hasTouch && window.innerWidth < 1024) return true;
-      var ua = (navigator.userAgent || navigator.vendor || '').toLowerCase();
-      if (/iphone|ipod|android.*mobile|windows phone|blackberry|iemobile|opera mini/i.test(ua)) return true;
-      if (/ipad|tablet/i.test(ua)) return true;
-      if (hasTouch && window.innerWidth >= 768 && window.innerWidth < 1200) return true;
-      return false;
-    }
-
-    function showMobileWarning() {
-      var modal = document.getElementById('mobileWarn');
-      if (!modal) return;
-      modal.style.display = 'flex';
-      modal.setAttribute('aria-hidden', 'false');
-      var closeBtn = modal.querySelector('.mobile-warn-close');
-      if (closeBtn) closeBtn.focus();
-    }
-
-    function hideMobileWarning() {
-      var modal = document.getElementById('mobileWarn');
-      if (!modal) return;
-      modal.style.display = 'none';
-      modal.setAttribute('aria-hidden', 'true');
-    }
-
-    function init() {
-      if (!isMobileOrTablet()) return;
-      setTimeout(showMobileWarning, 420);
-
-      var modal = document.getElementById('mobileWarn');
-      if (!modal) return;
-
-      var close = modal.querySelector('.mobile-warn-close');
-      var dismiss = modal.querySelector('#mobileWarnDismiss');
-      var backdrop = modal.querySelector('.mobile-warn-backdrop');
-
-      if (close) close.addEventListener('click', hideMobileWarning);
-      if (dismiss) dismiss.addEventListener('click', hideMobileWarning);
-      if (backdrop) backdrop.addEventListener('click', hideMobileWarning);
-
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && modal.getAttribute('aria-hidden') === 'false') {
-          hideMobileWarning();
-        }
-      }, { once: true });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-  })();
-  </script>
+  <script src="../assets/js/decorative-video.js"></script>
+  <script src="../assets/js/mobile-warn.js"></script>
+  <script src="flappy-colin.js"></script>
 </body>
 </html>

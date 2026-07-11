@@ -352,7 +352,7 @@ function intersectsPipe(pipe) {
   return hitsTop || hitsBottom;
 }
 
-function triggerGameOver(reason) {
+function triggerGameOver() {
   if (gameOver) {
     return;
   }
@@ -386,7 +386,7 @@ function updateBird() {
 
   if (bird.y + bird.radius >= gameHeight - groundHeight - 8) {
     bird.y = gameHeight - groundHeight - 8 - bird.radius;
-    triggerGameOver("Colin touched down a little early.");
+    triggerGameOver();
   }
 
   if (bird.y - bird.radius <= 0) {
@@ -406,7 +406,7 @@ function update(timestamp) {
   updatePipes(timestamp);
 
   if (gameState.pipes.some(intersectsPipe)) {
-    triggerGameOver("A building got in the way of greatness.");
+    triggerGameOver();
   }
 }
 
@@ -626,15 +626,16 @@ function render(timestamp) {
 }
 
 function loop(timestamp) {
-  const delta = timestamp - lastFrameTime;
-  lastFrameTime = timestamp;
-
-  // Always run update for consistent physics/collision even on janky frames.
-  // Previous "delta < 60" guard could skip updates during lag, causing missed collisions.
-  update(timestamp);
-
-  render(timestamp);
   animationFrame = window.requestAnimationFrame(loop);
+
+  if (document.hidden) {
+    return;
+  }
+
+  lastFrameTime = timestamp;
+  // Always run update so physics/collision stay consistent even on janky frames.
+  update(timestamp);
+  render(timestamp);
 }
 
 function playTone(frequency, duration, type, volume) {

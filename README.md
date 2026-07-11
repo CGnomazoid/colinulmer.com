@@ -22,33 +22,37 @@ Open **http://localhost:5173**
 
 - Single-page app with hash-based routing and `history.pushState`
 - Client-side encrypted protected projects (AES-GCM with PBKDF2, 600k iterations)
-- Fully playable **Flappy Colin** easter egg game with responsive portrait/landscape support
-- Strong mobile experience (safe-area insets, proper touch targets, bfcache video handling)
+- **Games arcade** at `/games/` with **Flappy Colin** and **Snake Colin**
+- Shared decorative-video helper (respects `prefers-reduced-motion`, recovers from bfcache)
+- Shared mobile/tablet warning modal for game pages
+- Strong mobile experience on the portfolio (safe-area insets, touch targets)
 - Modern favicon set (SVG + multiple PNG sizes) + web app manifest
-- Decorative background video that respects `prefers-reduced-motion`
 
 ## Tech Stack
 
 - Vanilla HTML, CSS, and JavaScript
 - No frameworks, no build tools, no bundlers
 - Web Crypto API for client-side decryption
-- Canvas 2D for the game
+- Canvas 2D for the games
 
 ## Project Structure
 
 ```
 .
-├── index.html          # Main portfolio
+├── index.html              # Main portfolio
 ├── style.css
 ├── script.js
-├── flappy-colin/       # Easter egg game
-│   ├── index.html
-│   ├── flappy-colin.js
-│   └── flappy-colin.css
 ├── assets/
+│   ├── css/mobile-warn.css # Shared game modal styles
+│   ├── js/
+│   │   ├── decorative-video.js
+│   │   └── mobile-warn.js
 │   ├── images/
 │   ├── videos/
 │   └── favicons/
+├── games/                  # Game picker
+├── flappy-colin/           # Flappy-style easter egg
+├── snake-colin/            # Snake-style easter egg
 ├── manifest.json
 ├── sitemap.xml
 └── robots.txt
@@ -58,10 +62,12 @@ Open **http://localhost:5173**
 
 Pushes to the `main` branch trigger a GitHub Action (`.github/workflows/deploy.yml`) that deploys the site via FTP to Bluehost.
 
+Work in progress lives on the `dev` branch — merge to `main` when ready to ship.
+
 ## License
 
 Personal portfolio. All rights reserved.
 
 ---
 
-Made with too many late nights and one very persistent Flappy Colin.
+Made with too many late nights and two very persistent Colins (one flapping, one slithering).
