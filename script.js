@@ -118,6 +118,9 @@ const PROJECTS = {
   }
 };
 
+// Set true to show the protected-projects unlock UI again.
+const NDA_FEATURE_ENABLED = false;
+
 // Encrypted payload for NDA projects. Content is decrypted client-side only after
 // a correct password is entered and is not shipped as plain text in page markup.
 const NDA_ENCRYPTED_PAYLOAD = {
@@ -168,7 +171,7 @@ function normalizeRoute(view, slug) {
 
   if (view === "project") {
     const hasPublicProject = Boolean(PROJECTS[slug]);
-    const hasNdaProject = Boolean(ndaUnlocked && ndaProjects[slug]);
+    const hasNdaProject = Boolean(NDA_FEATURE_ENABLED && ndaUnlocked && ndaProjects[slug]);
     if (!hasPublicProject && !hasNdaProject) {
       return { view: "projects", slug: null };
     }
@@ -218,7 +221,7 @@ function getProject(slug) {
     return { project: PROJECTS[slug], isNda: false };
   }
 
-  if (ndaUnlocked && ndaProjects[slug]) {
+  if (NDA_FEATURE_ENABLED && ndaUnlocked && ndaProjects[slug]) {
     return { project: ndaProjects[slug], isNda: true };
   }
 
@@ -629,7 +632,12 @@ document.getElementById("navBack").addEventListener("click", () => {
   navigate(backDestination);
 });
 
-document.getElementById("ndaUnlockForm").addEventListener("submit", handleNdaUnlockSubmit);
+if (NDA_FEATURE_ENABLED) {
+  const ndaUnlockForm = document.getElementById("ndaUnlockForm");
+  if (ndaUnlockForm) {
+    ndaUnlockForm.addEventListener("submit", handleNdaUnlockSubmit);
+  }
+}
 
 window.addEventListener("popstate", (event) => {
   const route = event.state
