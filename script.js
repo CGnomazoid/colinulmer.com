@@ -458,6 +458,7 @@ function setupProjectMedia() {
 function renderNdaCards() {
   const wrap = document.getElementById("ndaProjectsWrap");
   const grid = document.getElementById("ndaProjectsGrid");
+  if (!wrap || !grid) return;
 
   if (!ndaUnlocked) {
     wrap.hidden = true;
@@ -675,4 +676,6 @@ async function copyValueToClipboard(button) {
 const initialRoute = parseHashRoute();
 history.replaceState(initialRoute, "", makeHash(initialRoute.view, initialRoute.slug));
 activateView(initialRoute.view, initialRoute.slug);
-renderNdaCards();
+if (NDA_FEATURE_ENABLED) {
+  renderNdaCards();
+}

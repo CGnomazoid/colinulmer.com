@@ -4,6 +4,12 @@
   box-sizing: border-box;
 }
 
+/* Author display rules (e.g. .nda-panel { display: flex }) beat the UA [hidden]
+   stylesheet, so force hidden elements to stay out of layout. */
+[hidden] {
+  display: none !important;
+}
+
 :root {
   --bg: #0a0e14;
   --panel: rgba(9, 14, 20, 0.78);
