@@ -1,6 +1,6 @@
 # colinulmer.com
 
-Personal portfolio site for **Colin Ulmer**, Creative Technologist based in Redmond, WA.
+Personal portfolio site for **Colin Ulmer**, Creative Technologist.
 
 **Live site:** [https://colinulmer.com](https://colinulmer.com)
 
