@@ -25,10 +25,14 @@ const levelButtons = document.querySelectorAll("[data-level]");
 const FACE_IMAGE_PATH = "../assets/images/flappy-colin-face.webp";
 const RECORD_KEY = "chess-colin-record";
 
+// Calibrated with test matches against Stockfish's UCI_Elo limiter (Colin scored
+// 50% vs. 1320 over 60 games) and engine-vs-engine matches for the rest.
+// Roughly: Intern ~850, Senior ~1100, Colin ~1300, Chad ~2000.
 const LEVELS = {
-  intern: { label: "an intern", timeMs: 400, maxDepth: 2, noise: 90 },
-  senior: { label: "a senior", timeMs: 900, maxDepth: 4, noise: 0 },
-  colin: { label: "Colin", timeMs: 1800, maxDepth: 64, noise: 0 }
+  intern: { label: "an intern", timeMs: 400, maxDepth: 3, noise: 200 },
+  senior: { label: "a senior", timeMs: 600, maxDepth: 3, noise: 130 },
+  colin: { label: "Colin", timeMs: 800, maxDepth: 3, noise: 80 },
+  chad: { label: "Chad", timeMs: 1800, maxDepth: 64, noise: 0 }
 };
 
 // Even instant replies wait a beat, so it feels like Colin is considering it.

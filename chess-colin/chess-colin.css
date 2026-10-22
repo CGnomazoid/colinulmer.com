@@ -794,6 +794,12 @@ a {
   .cc-square.cc-target.cc-capture::after {
     border-width: 3px;
   }
+
+  .cc-segmented button {
+    padding: 0.4rem 0.25rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.03em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
