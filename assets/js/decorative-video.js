@@ -10,6 +10,7 @@
     ".bg-video",
     ".fc-bg-video",
     ".sc-bg-video",
+    ".cc-bg-video",
     ".gm-bg-video",
     "[data-decorative-video]"
   ].join(", ");

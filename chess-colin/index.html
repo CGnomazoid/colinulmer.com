@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chess Colin</title>
+  <meta
+    name="description"
+    content="Play chess against Colin. Every king is Colin. Protect yours, checkmate his."
+  />
+  <meta property="og:title" content="Chess Colin" />
+  <meta property="og:site_name" content="Colin Ulmer" />
+  <meta property="og:description" content="Play chess against Colin. Every king is Colin. Protect yours, checkmate his." />
+  <meta property="og:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
+  <meta property="og:url" content="https://colinulmer.com/chess-colin/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://colinulmer.com/assets/images/Thumbnail.webp" />
+  <meta name="theme-color" content="#08111a" />
+  <link rel="canonical" href="https://colinulmer.com/chess-colin/" />
+  <link rel="icon" href="../assets/favicons/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../assets/favicons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="../assets/favicons/favicon-16.png" sizes="16x16" type="image/png" />
+  <link rel="apple-touch-icon" href="../assets/favicons/apple-touch-icon.png" sizes="180x180" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&text=%E2%99%9B%E2%99%9C%E2%99%9D%E2%99%9E%E2%99%9F&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="chess-colin.css" />
+</head>
+<body>
+  <div class="cc-bg" aria-hidden="true">
+    <video
+      class="cc-bg-video"
+      data-src="../assets/videos/CU-DotCom-Splash-TMed.mp4"
+      data-poster="../assets/videos/StillFrame.webp"
+      muted
+      loop
+      playsinline
+      preload="none"
+    ></video>
+    <div class="cc-bg-overlay"></div>
+    <div class="cc-bg-grid"></div>
+    <div class="cc-orb cc-orb-a"></div>
+    <div class="cc-orb cc-orb-b"></div>
+  </div>
+
+  <main class="cc-shell">
+    <section class="cc-stage-wrap glass">
+      <div class="cc-scoreboard" aria-label="Record against Colin">
+        <div class="cc-stat">
+          <span class="cc-stat-label">You</span>
+          <strong id="winsValue">0</strong>
+        </div>
+        <div class="cc-stat">
+          <span class="cc-stat-label">Colin</span>
+          <strong id="lossesValue">0</strong>
+        </div>
+        <div class="cc-stat">
+          <span class="cc-stat-label">Draws</span>
+          <strong id="drawsValue">0</strong>
+        </div>
+      </div>
+
+      <div class="cc-stage" id="gameStage">
+        <div class="cc-board" id="board" role="grid" aria-label="Chess board"></div>
+
+        <div class="cc-overlay" id="startOverlay">
+          <div class="cc-overlay-card">
+            <p class="cc-overlay-kicker">Chess Colin</p>
+            <h2>Every King Is Me.<br />Only One Survives.</h2>
+            <div class="cc-option">
+              <span class="cc-option-label">Play As</span>
+              <div class="cc-segmented" role="radiogroup" aria-label="Play as">
+                <button type="button" role="radio" data-side="white" aria-checked="true">White</button>
+                <button type="button" role="radio" data-side="black" aria-checked="false">Black</button>
+                <button type="button" role="radio" data-side="random" aria-checked="false">Random</button>
+              </div>
+            </div>
+            <div class="cc-option">
+              <span class="cc-option-label">Colin Plays Like</span>
+              <div class="cc-segmented" role="radiogroup" aria-label="Difficulty">
+                <button type="button" role="radio" data-level="intern" aria-checked="false">An Intern</button>
+                <button type="button" role="radio" data-level="senior" aria-checked="true">A Senior</button>
+                <button type="button" role="radio" data-level="colin" aria-checked="false">Colin</button>
+              </div>
+            </div>
+            <button class="cc-button cc-button-launch" id="startButton" type="button">Start Match</button>
+          </div>
+        </div>
+
+        <div class="cc-overlay cc-hidden" id="promoOverlay">
+          <div class="cc-overlay-card cc-promo-card">
+            <p class="cc-overlay-kicker">Promote To</p>
+            <div class="cc-promo-options" id="promoOptions"></div>
+          </div>
+        </div>
+
+        <div class="cc-overlay cc-hidden" id="gameOverOverlay">
+          <div class="cc-overlay-card">
+            <p class="cc-overlay-kicker" id="gameOverKicker">Checkmate</p>
+            <h2 id="gameOverTitle">Perhaps you don&apos;t have what it takes to be me, so maybe I should join your team?</h2>
+            <div class="cc-overlay-actions">
+              <button class="cc-button cc-button-launch" id="restartButton" type="button">Play Again</button>
+              <a class="cc-button" href="../#contact">Contact Me</a>
+            </div>
+            <button class="cc-overlay-link" id="reviewButton" type="button">Look At The Board</button>
+            <a class="cc-overlay-link" id="resultEmailLink" href="mailto:me@colinulmer.com">Email Colin The Result</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="cc-controls">
+        <button class="cc-icon-button" id="muteButton" type="button" aria-label="Mute sound effects" aria-pressed="false">
+          <svg class="cc-audio-icon cc-audio-icon-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 14h4l5 4V6L8 10H4z"></path>
+            <path d="M16 9a5 5 0 0 1 0 6"></path>
+            <path d="M18.5 6.5a8.5 8.5 0 0 1 0 11"></path>
+          </svg>
+          <svg class="cc-audio-icon cc-audio-icon-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 14h4l5 4V6L8 10H4z"></path>
+            <path d="M16 8l4 8"></path>
+            <path d="M20 8l-4 8"></path>
+          </svg>
+        </button>
+        <p class="cc-status" id="statusText" role="status" aria-live="polite">Pick a side to begin.</p>
+        <button class="cc-button cc-button-small" id="undoButton" type="button">Undo</button>
+        <button class="cc-button cc-button-small" id="newGameButton" type="button">New Game</button>
+      </div>
+    </section>
+    <a class="cc-chip cc-chip-exit" href="../games/">← Games</a>
+  </main>
+
+
+  <script src="../assets/js/decorative-video.js"></script>
+  <script src="chess-engine.js"></script>
+  <script src="chess-colin.js"></script>
+</body>
+</html>
