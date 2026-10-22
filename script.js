@@ -10,7 +10,8 @@ const PROJECTS = {
       "<strong>Elementa</strong> opened in <strong>January 2025</strong> to rave reviews for the food, the live performance, and the overall theater experience."
     ],
     body2: [
-      "As <strong>Technical Director</strong>, I was responsible for all show and technical systems in the building - from hardware maintenance and software upkeep to overseeing new media content production and seasonal updates."
+      "Before opening, I created four photoreal 360-degree <strong>Unreal Engine</strong> environments, totaling 24K resolution, for the theater's projection mapped walls.",
+      "As <strong>Technical Director</strong>, I was the sole owner of every AV system in the building - 27 projectors, 36 networked video servers, and Q-SYS - and was responsible for everything from hardware maintenance and software upkeep to overseeing new media content production and seasonal updates."
     ],
     gallery: [
       {
@@ -72,7 +73,7 @@ const PROJECTS = {
     tag: "3D Printing · Projection Mapping",
     body: [
       "The <strong>Horizon Lounge</strong> is the bar and restaurant space within <strong>The Gallery</strong> in downtown Los Angeles. The concept: a living, breathing miniature version of the Downtown LA skyline with projection mapping and miniature screens in the windows to make it come alive.",
-      "Alongside another artist, I designed and modeled <strong>52 unique miniature building facades</strong> that were 3D printed in-house at our shop in Burbank, California. The assembly structure was engineered to allow individual facades to be removed easily for repairs and seasonal updates.",
+      "I led a team of five to design and model <strong>52 unique miniature building facades</strong>, with integrated LED lighting and more than 80 synced 3\" to 12\" screens, all 3D printed in-house at our shop in Burbank, California. The assembly structure was engineered to allow individual facades to be removed easily for repairs and seasonal updates.",
       "The cityscape is updated seasonally. For <strong>Valentine's Day 2025</strong>, the city was mapped to show hearts and candy with a warm sunset filling the skyline behind it. As you can see below the night of the SuperBowl the miniature town came alive with football fever, showing team colors and logos on the buildings and in the windows."
     ],
     body2: [
