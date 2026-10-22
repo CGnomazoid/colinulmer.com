@@ -24,7 +24,7 @@ Open **http://localhost:5173**
 - Client-side encrypted protected projects (AES-GCM with PBKDF2, 600k iterations)
 - **Games arcade** at `/games/` with **Flappy Colin** and **Snake Colin**
 - Shared decorative-video helper (respects `prefers-reduced-motion`, recovers from bfcache)
-- Shared mobile/tablet warning modal for game pages
+- Touch controls for both games (tap to flap, swipe or D-pad to steer)
 - Strong mobile experience on the portfolio (safe-area insets, touch targets)
 - Modern favicon set (SVG + multiple PNG sizes) + web app manifest
 
@@ -43,10 +43,8 @@ Open **http://localhost:5173**
 ├── style.css
 ├── script.js
 ├── assets/
-│   ├── css/mobile-warn.css # Shared game modal styles
 │   ├── js/
-│   │   ├── decorative-video.js
-│   │   └── mobile-warn.js
+│   │   └── decorative-video.js
 │   ├── images/
 │   ├── videos/
 │   └── favicons/

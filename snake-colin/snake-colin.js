@@ -12,6 +12,7 @@ const muteButton = document.getElementById("muteButton");
 const scoreEmailLink = document.getElementById("scoreEmailLink");
 const gameHelp = document.getElementById("gameHelp");
 const gameStage = document.getElementById("gameStage");
+const dpad = document.getElementById("dpad");
 
 const FACE_IMAGE_PATH = "../assets/images/flappy-colin-face.webp";
 const LOCAL_STORAGE_KEY = "snake-colin-best-score";
@@ -46,6 +47,10 @@ let lastMoveTime = 0;
 let snake = [];
 let dir = { x: 1, y: 0 };
 let nextDir = { x: 1, y: 0 };
+// Up to two buffered turns, so a quick double swipe (a U-turn) isn't dropped
+// when both land within one move tick.
+let dirQueue = [];
+const MAX_QUEUED_TURNS = 2;
 let food = { x: 14, y: 10 };
 let particles = [];
 
@@ -96,7 +101,7 @@ function resetGame() {
   startOverlay.classList.remove("sc-hidden");
 
   const helpText = prefersCoarsePointer
-    ? "Swipe anywhere to steer. Tap to start or restart."
+    ? "Swipe on the board or use the arrows to steer."
     : "Arrow keys or WASD to steer. Space to pause/resume. R to restart.";
   gameHelp.innerHTML = isReducedMotion()
     ? helpText + " <span style=\"opacity:0.6\">(reduced motion)</span>"
@@ -115,6 +120,7 @@ function initSnake() {
   ];
   dir = { x: 1, y: 0 };
   nextDir = { x: 1, y: 0 };
+  dirQueue = [];
 }
 
 function placeFood() {
@@ -152,11 +158,16 @@ function isOpposite(a, b) {
 
 function setDirection(newDir) {
   if (!hasStarted || gameOver || paused) return;
-  if (isOpposite(newDir, dir)) return;
-  nextDir = { x: newDir.x, y: newDir.y };
+  const last = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
+  if (isOpposite(newDir, last) || (newDir.x === last.x && newDir.y === last.y)) return;
+  if (dirQueue.length >= MAX_QUEUED_TURNS) return;
+  dirQueue.push({ x: newDir.x, y: newDir.y });
 }
 
 function stepMove() {
+  if (dirQueue.length) {
+    nextDir = dirQueue.shift();
+  }
   dir = { x: nextDir.x, y: nextDir.y };
 
   const head = snake[0];
@@ -416,7 +427,7 @@ function draw(timestamp) {
 
     ctx.font = "500 13px Montserrat, sans-serif";
     ctx.fillStyle = "rgba(245,239,227,0.7)";
-    ctx.fillText("Press P or Space to resume", logicalSize / 2, 345);
+    ctx.fillText(prefersCoarsePointer ? "Tap to resume" : "Press P or Space to resume", logicalSize / 2, 345);
   }
 
   ctx.restore();
@@ -552,70 +563,103 @@ function handleKey(e) {
   }
 }
 
+const SWIPE_THRESHOLD = 18;
 let touchStart = null;
+let swipedThisTouch = false;
+
+function swipeDirection(dx, dy) {
+  if (Math.abs(dx) > Math.abs(dy)) {
+    return dx > 0 ? { x: 1, y: 0 } : { x: -1, y: 0 };
+  }
+  return dy > 0 ? { x: 0, y: 1 } : { x: 0, y: -1 };
+}
+
+function isUiTarget(target) {
+  return Boolean(target.closest(".sc-overlay, button, a"));
+}
 
 function setupTouch() {
-  const handler = (e) => {
-    // prevent page scroll on game area
-    if (e.cancelable) e.preventDefault();
-  };
+  // Buttons and overlay links must keep their default behavior; cancelling
+  // their touches would swallow the click on iOS/Android.
   gameStage.addEventListener("touchstart", (e) => {
-    if (e.touches.length === 1) {
-      const t = e.touches[0];
-      touchStart = { x: t.clientX, y: t.clientY };
+    if (isUiTarget(e.target) || e.touches.length !== 1) {
+      touchStart = null;
+      return;
     }
-    handler(e);
+    const t = e.touches[0];
+    touchStart = { x: t.clientX, y: t.clientY };
+    swipedThisTouch = false;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+
+  // Turn as soon as the finger has travelled far enough rather than waiting
+  // for touchend, and re-anchor so one continuous drag can chain turns.
+  gameStage.addEventListener("touchmove", (e) => {
+    if (!touchStart) return;
+    if (e.cancelable) e.preventDefault();
+
+    const t = e.touches[0];
+    const dx = t.clientX - touchStart.x;
+    const dy = t.clientY - touchStart.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD) return;
+
+    const nd = swipeDirection(dx, dy);
+    if (!hasStarted && !gameOver) startGame();
+    if (!gameOver) setDirection(nd);
+    swipedThisTouch = true;
+    touchStart = { x: t.clientX, y: t.clientY };
   }, { passive: false });
 
   gameStage.addEventListener("touchend", (e) => {
     if (!touchStart) return;
+    if (e.cancelable) e.preventDefault();
 
-    // Ignore touches that started/ended inside overlays so buttons work
-    if (e.target.closest(".sc-overlay")) {
-      touchStart = null;
-      handler(e);
-      return;
-    }
-
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touchStart.x;
-    const dy = t.clientY - touchStart.y;
-    const ax = Math.abs(dx);
-    const ay = Math.abs(dy);
-
-    if (Math.max(ax, ay) > 22) {
-      let nd;
-      if (ax > ay) {
-        nd = dx > 0 ? { x: 1, y: 0 } : { x: -1, y: 0 };
-      } else {
-        nd = dy > 0 ? { x: 0, y: 1 } : { x: 0, y: -1 };
-      }
-
-      if (gameOver) {
-        restartGame();
-      } else if (!hasStarted) {
-        startGame();
-      } else if (!paused) {
-        setDirection(nd);
-      }
-    } else {
-      // tap: start or restart
+    // A plain tap starts, restarts, or resumes. It never pauses mid-game:
+    // short flicks register as taps and accidental pauses feel broken.
+    if (!swipedThisTouch) {
       if (gameOver) restartGame();
       else if (!hasStarted) startGame();
-      else if (!paused) togglePause(); // light tap pauses on touch devices
+      else if (paused) togglePause();
     }
     touchStart = null;
-    handler(e);
   }, { passive: false });
 
   gameStage.addEventListener("touchcancel", () => { touchStart = null; });
 }
 
+function setupDpad() {
+  if (!dpad) return;
+
+  const dirs = {
+    up: { x: 0, y: -1 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 }
+  };
+
+  // pointerdown instead of click so turns land the instant a finger touches.
+  dpad.addEventListener("pointerdown", (e) => {
+    const button = e.target.closest("[data-dir]");
+    if (!button) return;
+    e.preventDefault();
+
+    if (gameOver) {
+      restartGame();
+      return;
+    }
+    if (!hasStarted) startGame();
+    if (paused) togglePause();
+    setDirection(dirs[button.dataset.dir]);
+  });
+
+  dpad.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
 function setupPointerStart() {
-  // Desktop click/tap on stage to start/restart when idle or game over.
-  // Ignore clicks inside overlays so UI buttons (Play Again, Contact Me, email link) work correctly.
+  // Mouse click on stage to start/restart when idle or game over. Touch is
+  // handled in setupTouch. Ignore UI so overlay buttons and links work.
   gameStage.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".sc-overlay")) {
+    if (e.pointerType === "touch" || isUiTarget(e.target)) {
       return;
     }
     if (gameOver) {
@@ -624,6 +668,15 @@ function setupPointerStart() {
       startGame();
     }
     // during play we rely on keyboard + swipe only
+  });
+}
+
+function setupAutoPause() {
+  // Switching apps or locking the phone mid-run shouldn't cost the game.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && hasStarted && !gameOver && !paused) {
+      togglePause();
+    }
   });
 }
 
@@ -648,7 +701,9 @@ function init() {
   setupButtons();
   setupKeyboard();
   setupTouch();
+  setupDpad();
   setupPointerStart();
+  setupAutoPause();
 
   animationFrame = window.requestAnimationFrame(loop);
 

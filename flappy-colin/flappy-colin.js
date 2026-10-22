@@ -625,16 +625,32 @@ function render(timestamp) {
   ctx.restore();
 }
 
+// Physics constants are tuned per 60fps frame. Step the simulation on a fixed
+// clock so the game plays at the same speed on 30fps (iOS Low Power Mode) and
+// 90/120Hz displays instead of running at half or double speed.
+const SIM_STEP = 1000 / 60;
+const MAX_STEPS_PER_FRAME = 5;
+let simAccumulator = 0;
+let simClock = 0;
+
 function loop(timestamp) {
   animationFrame = window.requestAnimationFrame(loop);
 
   if (document.hidden) {
+    lastFrameTime = 0;
     return;
   }
 
+  const elapsed = lastFrameTime ? timestamp - lastFrameTime : SIM_STEP;
   lastFrameTime = timestamp;
-  // Always run update so physics/collision stay consistent even on janky frames.
-  update(timestamp);
+  simAccumulator = Math.min(simAccumulator + elapsed, SIM_STEP * MAX_STEPS_PER_FRAME);
+
+  while (simAccumulator >= SIM_STEP) {
+    simClock += SIM_STEP;
+    update(simClock);
+    simAccumulator -= SIM_STEP;
+  }
+
   render(timestamp);
 }
 

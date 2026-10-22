@@ -633,6 +633,9 @@ textarea {
 .project-gallery-media {
   display: block;
   width: 100%;
+  /* The width/height attributes only reserve space; without height: auto the
+     900px attribute wins over aspect-ratio and images render as tall slivers. */
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   transform: scale(1);
@@ -671,6 +674,73 @@ textarea {
 .project-gallery-item:focus-within .project-gallery-caption {
   opacity: 1;
   transform: translateY(0);
+}
+
+img.project-gallery-media {
+  cursor: zoom-in;
+}
+
+.project-gallery-item:focus-within {
+  border-color: rgba(246, 179, 108, 0.58);
+}
+
+img.project-gallery-media:focus-visible {
+  outline: none;
+}
+
+/* Full-size image viewer opened by tapping a gallery image. */
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  border: none;
+  background: rgba(4, 7, 11, 0.94);
+  color: var(--text);
+  overscroll-behavior: contain;
+}
+
+.lightbox[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+.lightbox::backdrop {
+  background: rgba(4, 7, 11, 0.7);
+}
+
+.lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100% - 6rem);
+  border-radius: var(--radius-lg);
+  object-fit: contain;
+  box-shadow: var(--shadow);
+}
+
+.lightbox-caption {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: max(0.85rem, env(safe-area-inset-top));
+  right: max(0.85rem, env(safe-area-inset-right));
+  width: 44px;
+  padding: 0;
+  font-size: 1.4rem;
+  letter-spacing: 0;
 }
 
 .project-meta {
@@ -726,6 +796,32 @@ textarea {
 
   .site-nav.visible {
     transform: translate(-50%, 0);
+  }
+
+  /* Fade the page out behind the floating navs so scrolled text doesn't
+     collide with the chips. The navs are transformed, so these pseudo-elements
+     are positioned relative to them rather than the viewport. */
+  .top-nav::before,
+  .site-nav::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .top-nav::before {
+    top: -1.75rem;
+    bottom: calc(-1.25rem - env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(8, 12, 18, 0.92) 45%, rgba(8, 12, 18, 0));
+  }
+
+  .site-nav::before {
+    top: calc(-1.25rem - env(safe-area-inset-top));
+    bottom: -1.5rem;
+    background: linear-gradient(to bottom, rgba(8, 12, 18, 0.92) 45%, rgba(8, 12, 18, 0));
   }
 
   #view-home {
@@ -820,15 +916,15 @@ textarea {
     gap: 0.45rem;
   }
 
-  /* Game link is hidden on small screens — keep remaining chips equal width */
   #view-home .hero-actions .nav-chip {
     min-height: clamp(2.5rem, 8vw, 2.75rem);
     font-size: clamp(0.64rem, 2.6vw, 0.74rem);
     padding: 0.55rem 0.7rem;
   }
 
-  .game-link {
-    display: none;
+  /* Five chips in two columns: let the last one span the row. */
+  #view-home .hero-actions .nav-chip:last-child {
+    grid-column: 1 / -1;
   }
 
   .top-nav,
@@ -854,25 +950,49 @@ textarea {
   }
 
   .story-block {
-    padding: 1.15rem 1.2rem;
+    padding: 1rem 1.05rem;
   }
 
+  #view-about .story-block p {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .story-block p,
+  .project-body p {
+    line-height: 1.65;
+  }
+
+  .panel-project {
+    gap: 1.5rem;
+  }
+
+  .project-title {
+    font-size: clamp(2.2rem, 11vw, 3rem);
+  }
+
+  /* One image per row so photos are big enough to read on a phone. */
   .project-gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
   }
 
+  /* Gallery videos are ~25 MB each; skip them on phones. */
   .project-gallery-item-video {
     display: none;
   }
 
-  /* Make captions always visible on touch/mobile since hover doesn't work reliably */
+  /* Hover doesn't exist on touch, so captions sit under the image instead of
+     covering the bottom of it. */
   .project-gallery-caption {
+    position: static;
     opacity: 1;
     transform: none;
-    font-size: 0.62rem;
-    padding: 0.5rem 0.6rem;
-    background: linear-gradient(to top, rgba(8, 12, 18, 0.96), rgba(8, 12, 18, 0.85) 60%, rgba(8, 12, 18, 0));
+    padding: 0.7rem 0.85rem 0.8rem;
+    font-size: 0.7rem;
+    line-height: 1.45;
+    color: var(--muted);
+    background: none;
   }
 
   /* Disable hover scale on mobile/touch — it feels bad and doesn't add value */
@@ -882,7 +1002,11 @@ textarea {
   }
 
   .project-card {
-    min-height: 240px;
+    min-height: 190px;
+  }
+
+  .project-card h3 {
+    font-size: 1.75rem;
   }
 
   .contact-card {

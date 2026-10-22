@@ -432,6 +432,133 @@ canvas {
 
 /* Subtle grid lines inside canvas area are drawn in JS for precision */
 
+.sc-stage {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* On-screen D-pad, shown only on touch devices. */
+.sc-dpad {
+  display: none;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(3, 52px);
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  gap: 6px;
+  justify-content: center;
+  margin-top: 4px;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sc-dpad-up { grid-area: up; }
+.sc-dpad-down { grid-area: down; }
+.sc-dpad-left { grid-area: left; }
+.sc-dpad-right { grid-area: right; }
+
+.sc-dpad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(9, 15, 22, 0.78);
+  color: var(--sc-text);
+  cursor: pointer;
+  touch-action: none;
+  transition: background 90ms ease, border-color 90ms ease, transform 90ms ease;
+}
+
+.sc-dpad-btn:active {
+  background: rgba(246, 179, 108, 0.22);
+  border-color: rgba(246, 179, 108, 0.6);
+  transform: scale(0.96);
+}
+
+.sc-dpad-btn svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .sc-dpad {
+    display: grid;
+  }
+
+  .sc-stage-wrap {
+    justify-content: center;
+  }
+
+  /* Leave room for the D-pad under the board. */
+  .sc-stage {
+    max-height: calc(100dvh - 360px);
+    max-width: calc(100dvh - 360px);
+  }
+}
+
+/* Landscape phones don't have room for the pad; swipe still works. */
+@media (hover: none) and (pointer: coarse) and (max-height: 560px) {
+  .sc-dpad {
+    display: none;
+  }
+
+  .sc-stage {
+    max-height: calc(100dvh - 150px);
+    max-width: calc(100dvh - 150px);
+  }
+}
+
+@media (max-width: 700px) {
+  .sc-shell {
+    width: calc(100% - 0.75rem);
+    padding: 0.4rem 0 max(0.6rem, env(safe-area-inset-bottom));
+    gap: 0.5rem;
+  }
+
+  .sc-stage-wrap {
+    padding: 10px 8px 14px;
+    border-radius: 26px;
+  }
+
+  .sc-scoreboard {
+    gap: 10px;
+    padding: 6px 14px;
+  }
+
+  .sc-stat + .sc-stat {
+    padding-left: 10px;
+  }
+
+  .sc-stat-label {
+    font-size: 0.54rem;
+    letter-spacing: 0.1em;
+  }
+
+  .sc-help {
+    width: calc(100% - 2rem);
+    white-space: normal;
+    text-align: center;
+    border-radius: 14px;
+    bottom: 10px;
+  }
+
+  .sc-audio-toggle {
+    top: 10px;
+    left: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sc-bg-video {
     display: none;

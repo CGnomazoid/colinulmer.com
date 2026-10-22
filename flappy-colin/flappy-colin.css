@@ -335,6 +335,16 @@ canvas {
   background:
     linear-gradient(180deg, rgba(10, 18, 28, 0.3) 0%, rgba(4, 7, 10, 0.72) 100%),
     radial-gradient(circle at 20% 20%, rgba(137, 241, 255, 0.16), transparent 22%);
+  /* Rapid taps shouldn't scroll, zoom, select text, or pop the iOS callout. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.fc-overlay-card {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 #gameCanvas {
@@ -458,16 +468,14 @@ canvas {
     padding: 0.4rem;
   }
 
+  /* One compact row of stats so the scoreboard doesn't eat the sky. */
   .fc-scoreboard {
+    top: 0.75rem;
     left: 0.75rem;
     right: 4.2rem;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.45rem;
-  }
-
-  .fc-scoreboard .fc-stat:last-child {
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
   }
 
   .fc-audio-toggle {
@@ -483,20 +491,26 @@ canvas {
 
   .fc-stat {
     min-width: 0;
-    padding: 0.65rem 0.55rem;
-    border-radius: 16px;
+    padding: 0.45rem 0.5rem;
+    border-radius: 14px;
   }
 
   .fc-stat strong {
     display: block;
-    font-size: 0.96rem;
+    font-size: 0.92rem;
     line-height: 1.2;
   }
 
   .fc-stat-label {
-    margin-bottom: 0.25rem;
-    font-size: 0.58rem;
-    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 0.15rem;
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
+    line-height: 1.25;
+  }
+
+  .fc-shell {
+    padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
   }
 
   .fc-overlay-card {
