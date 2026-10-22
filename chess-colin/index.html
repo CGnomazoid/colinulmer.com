@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&text=%E2%99%9B%E2%99%9C%E2%99%9D%E2%99%9E%E2%99%9F&display=block" rel="stylesheet" />
-  <link rel="stylesheet" href="chess-colin.css?v=2" />
+  <link rel="stylesheet" href="chess-colin.css?v=3" />
 </head>
 <body>
   <div class="cc-bg" aria-hidden="true">
@@ -81,10 +81,10 @@
             <div class="cc-option">
               <span class="cc-option-label">Colin Plays Like</span>
               <div class="cc-segmented" role="radiogroup" aria-label="Difficulty">
-                <button type="button" role="radio" data-level="intern" aria-checked="false">An Intern</button>
-                <button type="button" role="radio" data-level="senior" aria-checked="true">A Senior</button>
-                <button type="button" role="radio" data-level="colin" aria-checked="false">Colin</button>
-                <button type="button" role="radio" data-level="chad" aria-checked="false">Chad</button>
+                <button type="button" role="radio" data-level="intern" aria-checked="false">An Intern<span class="cc-elo">~850 Elo</span></button>
+                <button type="button" role="radio" data-level="senior" aria-checked="true">A Senior<span class="cc-elo">~1100 Elo</span></button>
+                <button type="button" role="radio" data-level="colin" aria-checked="false">Colin<span class="cc-elo">~1300 Elo</span></button>
+                <button type="button" role="radio" data-level="chad" aria-checked="false">Chad<span class="cc-elo">~2000 Elo</span></button>
               </div>
             </div>
             <button class="cc-button cc-button-launch" id="startButton" type="button">Start Match</button>

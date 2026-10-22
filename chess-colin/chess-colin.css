@@ -601,6 +601,28 @@ a {
   color: var(--cc-text);
 }
 
+.cc-segmented [data-level] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  border-radius: 16px;
+}
+
+.cc-elo {
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.75;
+}
+
+.cc-segmented:has([data-level]) {
+  border-radius: 20px;
+}
+
 .cc-segmented button[aria-checked="true"] {
   background: rgba(246, 179, 108, 0.9);
   color: #1b130a;
@@ -799,6 +821,10 @@ a {
     padding: 0.4rem 0.25rem;
     font-size: 0.6rem;
     letter-spacing: 0.03em;
+  }
+
+  .cc-elo {
+    font-size: 0.52rem;
   }
 }
 
