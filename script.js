@@ -122,17 +122,11 @@ const PROJECTS = {
 // Set true to show the protected-projects unlock UI again.
 const NDA_FEATURE_ENABLED = false;
 
-// Encrypted payload for NDA projects. Content is decrypted client-side only after
-// a correct password is entered and is not shipped as plain text in page markup.
-const NDA_ENCRYPTED_PAYLOAD = {
-  kdf: "PBKDF2",
-  hash: "SHA-256",
-  iterations: 600000,
-  salt: "uWOYn2ZfcGb9JPF+FHOi3w==",
-  iv: "LhRxxJMBMW3RlRcz",
-  ciphertext: "5bUNI4gFBPKV7WxwfHL/LhNCzZ38IhPLKdcXWC8g9atIXABXmtNDdXQVmmJApcYQD3qF96/jPPpQ9q4fvnxjYxXY9xyrpnVi0hbgG626Dl+9pDWrYEc9XYWVIFGzPFgk5evGnH3YWXQsQKLaO7d6HLlqWuIi50lmENMIiN4HtUZ/Hql//gXLM6QObN46E9uo7RF8Dv/yIzoLndf9YKfxbYJLXlNEw9sHgih5b0HyhcucFSaQtmiUl11oCE188BErsZLEipV8p8u2CJF7foqST2Hp/3cbQ018qeCylQ2AtbllIEMqNx5i3eOgNt3b2PAXxZ4xGvZZQr8mb3d3iEiCSxFCDZzp3pdVF0T4lle8xmBJ3fQq7gHcS68UGHUII6767isS+i0YRfPjn+GilXd2HclMuiZ6Sz0/2R3UBe1uFPSQvj5u+blcyXQCHIUquUEsge/HnN4u+h9m20r7dOG8xzTrEwKjVRGqr+E+fhSCmS4xfAMLb/qz0io2ign+xtCeTvgWRiUzlDDtR4YgFaHHvqaD+uxpae3sqtD+3enC1KvX1hXG/18RFiuHaRf2qGz/X+fuRV9yiK/DIzcAf3I6aGJYwgGef49VanT2imnSH8CivtZsiZltPrZMvwoQjUin71IdoadV8Abk2NDVyzX6na9CK9wi5Idz1n4x9zQKJvg56fg7LM4elQX0GjqhU8UuLPPKilzfWlA7yXllLjMCDtnMDTAnuWA8+gRq9d7ZBekIk2+qGL6+yBiHl3ySlrY/zoH4FsoJ6mTqtp3wRDgQ2tI6zlED5LgauGPOjdj8PtpIxH6yHpC9yksKu/AvqYrQzbz630BtE6TBXW5MI1+oUuY78ReOvKgxwyoONu92xJ1svJW0ImO4dK6r5aQHwXQ5/ZCsMIJOzPFQJtXoUscT0vHHpltGa9RV6Mr/UiOMjaUSf428I7UXSzpuphK4bCujtLfP9omQJpLITgELTBEOS2EzRwffFE2coSt/QNMVoikHoMyOQY1Eg3QBTaYiO+kOFIGQSLXTTVSgxJopcs4XS1bkLHJ481TN40ihXnuism+CmxIjv5oHZMuEvGQHYS4FaLrON3mFXi7JjbTJWET5OXGZQVZUDWRwCZCLW8Ti/bVCD3nhre52hSzTFkcMBwUc7MFQLfQI128d3kIdQgWwJrZUf02g6ZiMGZtMPaDGvaJA8xm4Z3T9zcnLrLv7A+csAiTJMOe0aPxye2aKXtD0k5AJNa5U5gS1OKvj8qe27O54ms8yNcDOWk+6BT6Tv+b/Vh6Kphij8wEz0YR7YwuEYO9YoS8v5K7ZoonaR451J5Hj2LIkGlWCECiomyxFxVjTDJiWoWgSqWtBifwIGlzOFcLE8BPLOXezF9YGdGAphSQyO7Cpm3tVcw92wWTQiPdTYMKIXzpZIVYibuRVsX/Dqm57GpeHVnc4VTHWQp/TKVkYgkDGpA5HIO6H07m+FlRL7jA6YJGVYmZf6aPwvxDqy83RPFtF6vr5m2RCBbdkjbw3nLyNSp4CDnXWmfU0FcKlqMfLyxiz0ta0vZCY3Fn5gT7/KUTv1FQ/7QzGZ87UlF6+6Ty2MCgZsKMMdo024QZrWHpuipU4pRRvjStsCxD4aOWDb4jHNGmgHKpfB3yYXYcAnI0LKsPEgmtPoNJiR1muWOSqs36R/PeUl0Wos7pqUxCIX74pIuodvgbKgwEReVXxkTI26xmK/YcIp74uKcAUcf/gUeWnFPXUA3exSkV0yxWrLjPTAYKcyHoxH0MipigTdkzYuy6MmvQ/cPidTZc+6HX8hkiCnNkq4/nLNz3NYMGMdv8FB+AhSwtjg2xsbbmnEMEqa7J7a6H96LSNQSRWQrfnzL0de1rBZXofzgGMWaA+QicT8pUGvGOiPyTXNyIEHp7DLDzz0XN9AMMUD1blGAFRAWekoT5Rw4HuDXrR5iT+Veek8glmxqEhbtyzcF2VYLSBdAmqXQh/1GypL1zf7Z7+l74=",
-  tag: "w0RRNUHPO/Xva/p9Yp22pw=="
-};
+// Encrypted payload for NDA projects ({ kdf, hash, iterations, salt, iv,
+// ciphertext, tag }; AES-GCM, key derived with PBKDF2). Removed while the
+// feature is parked so the ciphertext isn't published for offline password
+// guessing. Generate a fresh one before setting NDA_FEATURE_ENABLED = true.
+const NDA_ENCRYPTED_PAYLOAD = null;
 
 // Allowlist-based sanitizer for NDA content: permits only <strong> and <em>
 // and strips any attributes from surviving elements.
@@ -534,6 +528,10 @@ function concatBytes(a, b) {
 async function decryptNdaPayload(password) {
   if (!window.crypto || !window.crypto.subtle) {
     throw new Error("crypto-unavailable");
+  }
+
+  if (!NDA_ENCRYPTED_PAYLOAD) {
+    throw new Error("payload-missing");
   }
 
   const encoder = new TextEncoder();

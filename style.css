@@ -977,7 +977,7 @@ img.project-gallery-media:focus-visible {
     gap: 0.9rem;
   }
 
-  /* Gallery videos are ~25 MB each; skip them on phones. */
+  /* Gallery videos are several MB each; skip them on phones. */
   .project-gallery-item-video {
     display: none;
   }

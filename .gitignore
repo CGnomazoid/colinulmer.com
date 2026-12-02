@@ -12,6 +12,8 @@ assets/images/**/*.jpeg
 assets/images/**/*.png
 assets/images/**/*.gif
 assets/images/**/*.avif
+# ...except the social preview image: link scrapers handle JPEG more reliably than WebP
+!assets/images/Thumbnail.jpg
 
 # Local tooling / editor noise
 .aider*
