@@ -286,11 +286,13 @@ canvas {
   padding: 1rem;
   z-index: 20;
   background: linear-gradient(180deg, rgba(4, 8, 13, 0.1), rgba(4, 8, 13, 0.65));
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, visibility 180ms ease;
 }
 
+/* visibility: hidden also takes the invisible buttons and links out of the tab order. */
 .sc-overlay.sc-hidden {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 

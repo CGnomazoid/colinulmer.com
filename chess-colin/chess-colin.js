@@ -63,6 +63,10 @@ let drag = null;
 let focusSq = E.sq(4, 1);
 let muted = false;
 let record = loadRecord();
+// Which record bucket the finished game was counted in, so undo can take it back.
+let countedResult = null;
+let gameOverTimer = 0;
+let cancelPromotion = null;
 
 const squareEls = new Map();
 const pendingSearches = new Map();
@@ -102,7 +106,7 @@ function renderRecord() {
 function createWorker() {
   if (!window.Worker) return null;
   try {
-    const w = new Worker("chess-worker.js");
+    const w = new Worker("chess-worker.js?v=3");
     w.addEventListener("message", (event) => {
       const resolve = pendingSearches.get(event.data.id);
       if (!resolve) return;
@@ -313,6 +317,7 @@ async function commitPlayerMove(to) {
 
   if (options.length > 1) {
     const promo = await askPromotion();
+    if (!promo) return; // Cancelled (Escape, or a new game started underneath).
     move = options.find((m) => E.movePromo(m) === promo) || options[0];
   }
 
@@ -368,21 +373,34 @@ function askPromotion() {
   promoOptions.textContent = "";
 
   return new Promise((resolve) => {
+    const close = (type) => {
+      promoOverlay.classList.add("cc-hidden");
+      choosingPromotion = false;
+      cancelPromotion = null;
+      resolve(type);
+    };
+    // Resolving with 0 abandons the move; the pawn stays where it was.
+    cancelPromotion = () => close(0);
+
     [E.QUEEN, E.ROOK, E.BISHOP, E.KNIGHT].forEach((type) => {
       const button = document.createElement("button");
       button.type = "button";
       button.setAttribute("aria-label", PIECE_NAMES[type]);
       button.appendChild(createPieceEl(type * playerSide));
-      button.addEventListener("click", () => {
-        promoOverlay.classList.add("cc-hidden");
-        choosingPromotion = false;
-        resolve(type);
-      });
+      button.addEventListener("click", () => close(type));
       promoOptions.appendChild(button);
     });
     promoOverlay.classList.remove("cc-hidden");
     promoOptions.firstChild.focus();
   });
+}
+
+// Drop anything left over from the previous game state: a search in flight,
+// an open promotion picker, or a game-over overlay that hasn't appeared yet.
+function clearPending() {
+  cancelSearch();
+  clearTimeout(gameOverTimer);
+  if (cancelPromotion) cancelPromotion();
 }
 
 /* ---------- Game flow ---------- */
@@ -410,7 +428,8 @@ function checkGameEnd() {
 
 function finish(outcome, reason) {
   gameOver = true;
-  record[outcome === "win" ? "wins" : outcome === "loss" ? "losses" : "draws"]++;
+  countedResult = outcome === "win" ? "wins" : outcome === "loss" ? "losses" : "draws";
+  record[countedResult]++;
   saveRecord();
   renderRecord();
 
@@ -431,7 +450,8 @@ function finish(outcome, reason) {
 
   updateResultEmailLink(outcome, reason);
   render();
-  setTimeout(() => {
+  clearTimeout(gameOverTimer);
+  gameOverTimer = setTimeout(() => {
     if (gameOver) gameOverOverlay.classList.remove("cc-hidden");
   }, 650);
 }
@@ -448,7 +468,8 @@ function updateResultEmailLink(outcome, reason) {
 
 function startGame() {
   resumeAudio();
-  cancelSearch();
+  clearPending();
+  countedResult = null;
   if (chosenSide === "random") playerSide = Math.random() < 0.5 ? E.WHITE : E.BLACK;
   else playerSide = chosenSide === "white" ? E.WHITE : E.BLACK;
 
@@ -472,7 +493,7 @@ function startGame() {
 }
 
 function openStartMenu() {
-  cancelSearch();
+  clearPending();
   gameOverOverlay.classList.add("cc-hidden");
   startOverlay.classList.remove("cc-hidden");
   render();
@@ -481,7 +502,14 @@ function openStartMenu() {
 
 function undo() {
   if (!started || moveList.length === 0 || choosingPromotion) return;
-  cancelSearch();
+  clearPending();
+  if (gameOver && countedResult) {
+    // The game is being reopened, so its result no longer stands.
+    record[countedResult] = Math.max(0, record[countedResult] - 1);
+    countedResult = null;
+    saveRecord();
+    renderRecord();
+  }
   gameOver = false;
   gameOverOverlay.classList.add("cc-hidden");
 
@@ -687,6 +715,12 @@ function init() {
   boardEl.addEventListener("pointercancel", (e) => endDrag(e, false));
   boardEl.addEventListener("keydown", onBoardKeyDown);
   boardEl.addEventListener("contextmenu", (e) => e.preventDefault());
+  promoOverlay.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && cancelPromotion) {
+      cancelPromotion();
+      deselect();
+    }
+  });
 
   startButton.addEventListener("click", startGame);
   restartButton.addEventListener("click", startGame);

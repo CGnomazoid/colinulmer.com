@@ -91,13 +91,30 @@ let displayScaleX = 1;
 let displayScaleY = 1;
 
 let muted = false;
-let animationFrame = 0;
 let lastFrameTime = 0;
 let hasStarted = false;
 let gameOver = false;
 let score = 0;
-let bestScore = Number(window.localStorage.getItem(LOCAL_STORAGE_KEY) || 0);
+let bestScore = loadBestScore();
 const spriteBoundsCache = new Map();
+
+// localStorage throws when storage is blocked (private mode, strict cookie
+// settings); the game should still run, just without a saved best.
+function loadBestScore() {
+  try {
+    return Number(window.localStorage.getItem(LOCAL_STORAGE_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveBestScore() {
+  try {
+    window.localStorage.setItem(LOCAL_STORAGE_KEY, String(bestScore));
+  } catch {
+    // Not persisted; nothing else to do.
+  }
+}
 
 const gameState = {
   bird: {
@@ -229,6 +246,8 @@ function startGame() {
   }
 
   hasStarted = true;
+  // Don't leave focus on a button inside the overlay that's about to hide.
+  if (document.activeElement?.closest(".fc-overlay")) document.activeElement.blur();
   startOverlay.classList.add("fc-hidden");
   gameHelp.classList.add("fc-help-hidden");
   flap();
@@ -362,7 +381,7 @@ function triggerGameOver() {
 
   if (score > bestScore) {
     bestScore = score;
-    window.localStorage.setItem(LOCAL_STORAGE_KEY, String(bestScore));
+    saveBestScore();
     bestValue.textContent = String(bestScore);
   }
 
@@ -421,8 +440,11 @@ function drawBackground(timestamp) {
 
   ctx.globalAlpha = 0.24;
   gameState.skyline.forEach((building, index) => {
-    const shift = (timestamp * 0.012 * motionScale * (index % 2 === 0 ? 1 : -1)) % (gameWidth + 200);
-    const x = ((building.x - shift) % (gameWidth + 200)) - 120;
+    // Wrap with a positive modulo so buildings re-enter from the far edge
+    // instead of drifting off-screen (JS % keeps the sign of the dividend).
+    const span = gameWidth + 200;
+    const shift = timestamp * 0.012 * motionScale * (index % 2 === 0 ? 1 : -1);
+    const x = ((((building.x - shift) % span) + span) % span) - 120;
 
     ctx.fillStyle = "rgba(7, 14, 23, 0.95)";
     roundRect(ctx, x, gameHeight - groundHeight - building.height, building.width, building.height, 18, true);
@@ -634,7 +656,7 @@ let simAccumulator = 0;
 let simClock = 0;
 
 function loop(timestamp) {
-  animationFrame = window.requestAnimationFrame(loop);
+  window.requestAnimationFrame(loop);
 
   if (document.hidden) {
     lastFrameTime = 0;
@@ -678,7 +700,9 @@ function playTone(frequency, duration, type, volume) {
   oscillator.stop(now + duration);
 }
 
-function toggleMute() {
+function toggleMute(event) {
+  // After a mouse click, hand focus back so Space keeps controlling the game.
+  if (event?.detail > 0) muteButton.blur();
   muted = !muted;
   muteButton.setAttribute("aria-pressed", muted ? "true" : "false");
   muteButton.setAttribute("aria-label", muted ? "Unmute sound effects" : "Mute sound effects");
@@ -895,11 +919,26 @@ function onPrimaryAction(event) {
 window.addEventListener("resize", resizeCanvas);
 
 window.addEventListener("keydown", (event) => {
-  if (event.code === "Space" || event.code === "ArrowUp") {
-    onPrimaryAction(event);
+  // Leave browser shortcuts alone (Cmd/Ctrl+R used to restart the game
+  // instead of reloading the page).
+  if (event.metaKey || event.ctrlKey || event.altKey) {
+    return;
   }
 
-  if (event.key.toLowerCase() === "r") {
+  if (event.code === "Space" || event.code === "ArrowUp") {
+    // Space on a focused button or link should activate it, not flap.
+    if (event.code === "Space" && event.target.closest("button, a") && !event.target.closest(".fc-hidden")) {
+      return;
+    }
+    event.preventDefault();
+    // A held key auto-repeats; one press is one flap.
+    if (!event.repeat) {
+      flap();
+    }
+    return;
+  }
+
+  if (event.key.toLowerCase() === "r" && !event.repeat) {
     event.preventDefault();
     restartGame();
   }
@@ -911,8 +950,4 @@ restartButton.addEventListener("click", restartGame);
 muteButton.addEventListener("click", toggleMute);
 
 resizeCanvas();
-animationFrame = window.requestAnimationFrame(loop);
-
-window.addEventListener("beforeunload", () => {
-  window.cancelAnimationFrame(animationFrame);
-});
+window.requestAnimationFrame(loop);

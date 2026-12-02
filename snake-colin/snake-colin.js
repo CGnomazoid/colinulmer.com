@@ -20,27 +20,23 @@ const LOCAL_STORAGE_KEY = "snake-colin-best-score";
 const COLS = 20;
 const ROWS = 20;
 const CELL = 32;
-const LOGICAL_SIZE = COLS * CELL; // 640
+const logicalSize = COLS * CELL; // 640
 
-
-let logicalSize = LOGICAL_SIZE;
 let displayScale = 1;
 let offsetX = 0;
 let offsetY = 0;
 let stageWidth = 640;
 let stageHeight = 640;
 
-let faceImage = new Image();
+const faceImage = new Image();
 faceImage.src = FACE_IMAGE_PATH;
 
 let muted = false;
-let animationFrame = 0;
-let lastFrameTime = 0;
 let hasStarted = false;
 let gameOver = false;
 let paused = false;
 let score = 0;
-let bestScore = Number(window.localStorage.getItem(LOCAL_STORAGE_KEY) || 0);
+let bestScore = loadBestScore();
 let moveInterval = 155;
 let lastMoveTime = 0;
 
@@ -60,6 +56,24 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
 
 function isReducedMotion() {
   return prefersReducedMotion.matches;
+}
+
+// localStorage throws when storage is blocked (private mode, strict cookie
+// settings); the game should still run, just without a saved best.
+function loadBestScore() {
+  try {
+    return Number(window.localStorage.getItem(LOCAL_STORAGE_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveBestScore() {
+  try {
+    window.localStorage.setItem(LOCAL_STORAGE_KEY, String(bestScore));
+  } catch {
+    // Not persisted; nothing else to do.
+  }
 }
 
 function resizeCanvas() {
@@ -88,7 +102,6 @@ function resetGame() {
   score = 0;
   moveInterval = 155;
   lastMoveTime = 0;
-  lastFrameTime = 0;
   particles = [];
 
   initSnake();
@@ -123,22 +136,24 @@ function initSnake() {
   dirQueue = [];
 }
 
+// Pick uniformly from the free cells. (Random retries could give up on a long
+// snake and drop the food underneath it.)
 function placeFood() {
-  let attempts = 0;
-  let candidate;
-  do {
-    candidate = {
-      x: Math.floor(Math.random() * COLS),
-      y: Math.floor(Math.random() * ROWS)
-    };
-    attempts++;
-  } while (attempts < 60 && snake.some((seg) => seg.x === candidate.x && seg.y === candidate.y));
-  food = candidate;
+  const taken = new Set(snake.map((seg) => seg.y * COLS + seg.x));
+  const free = [];
+  for (let i = 0; i < COLS * ROWS; i++) {
+    if (!taken.has(i)) free.push(i);
+  }
+  if (!free.length) return; // Board is full; leave the food where it is.
+  const cell = free[Math.floor(Math.random() * free.length)];
+  food = { x: cell % COLS, y: Math.floor(cell / COLS) };
 }
 
 function startGame() {
   if (gameOver) return;
   hasStarted = true;
+  // Don't leave focus on a button inside the overlay that's about to hide.
+  if (document.activeElement?.closest(".sc-overlay")) document.activeElement.blur();
   startOverlay.classList.add("sc-hidden");
   gameHelp.classList.add("sc-help-hidden");
   lastMoveTime = performance.now();
@@ -218,7 +233,7 @@ function endGame() {
 
   if (score > bestScore) {
     bestScore = score;
-    window.localStorage.setItem(LOCAL_STORAGE_KEY, String(bestScore));
+    saveBestScore();
     bestValue.textContent = String(bestScore);
   }
 
@@ -459,7 +474,7 @@ function draw(timestamp) {
 }
 
 function loop(timestamp) {
-  animationFrame = window.requestAnimationFrame(loop);
+  window.requestAnimationFrame(loop);
 
   if (document.hidden) {
     return;
@@ -475,7 +490,6 @@ function loop(timestamp) {
   }
 
   draw(now);
-  lastFrameTime = now;
 }
 
 function playTone(frequency, duration, type, volume) {
@@ -506,7 +520,9 @@ function playDeathSound() {
   setTimeout(() => playTone(92, 0.28, "sine", 0.11), 70);
 }
 
-function toggleMute() {
+function toggleMute(event) {
+  // After a mouse click, hand focus back so Space keeps controlling the game.
+  if (event?.detail > 0) muteButton.blur();
   muted = !muted;
   muteButton.setAttribute("aria-pressed", muted ? "true" : "false");
   muteButton.setAttribute("aria-label", muted ? "Unmute sound effects" : "Mute sound effects");
@@ -520,10 +536,20 @@ function togglePause() {
   }
 }
 
+// A button or link that is on screen (not left focused inside a faded-out overlay).
+function isVisibleControl(target) {
+  return Boolean(target.closest("button, a")) && !target.closest(".sc-hidden");
+}
+
 function handleKey(e) {
+  // Leave browser shortcuts alone (Cmd+P, Ctrl+S, Cmd+D, ...).
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
   const k = e.key.toLowerCase();
 
   if (k === " " || k === "spacebar") {
+    // Space on a focused button or link should activate it, not pause.
+    if (isVisibleControl(e.target)) return;
     e.preventDefault();
     if (!hasStarted && !gameOver) {
       startGame();
@@ -535,7 +561,7 @@ function handleKey(e) {
     return;
   }
 
-  if (k === "r" && !e.metaKey && !e.ctrlKey) {
+  if (k === "r") {
     e.preventDefault();
     if (gameOver) restartGame();
     else resetGame();
@@ -705,7 +731,7 @@ function init() {
   setupPointerStart();
   setupAutoPause();
 
-  animationFrame = window.requestAnimationFrame(loop);
+  window.requestAnimationFrame(loop);
 
   setTimeout(() => {
     if (!hasStarted && particles.length === 0) {

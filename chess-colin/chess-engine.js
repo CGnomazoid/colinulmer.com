@@ -371,7 +371,13 @@
     h ^= Z_CASTLE[pos.castle];
 
     if (pos.ep) h ^= Z_EP[pos.ep];
-    pos.ep = flags & FLAG_DOUBLE ? (from + to) >> 1 : 0;
+    // Only record an en passant square when an enemy pawn could actually take.
+    // Otherwise the hash differs from an identical later position and
+    // threefold repetition goes undetected.
+    pos.ep =
+      flags & FLAG_DOUBLE && (b[to - 1] === -PAWN * us || b[to + 1] === -PAWN * us)
+        ? (from + to) >> 1
+        : 0;
     if (pos.ep) h ^= Z_EP[pos.ep];
 
     pos.half = p * us === PAWN || captured !== EMPTY ? 0 : pos.half + 1;

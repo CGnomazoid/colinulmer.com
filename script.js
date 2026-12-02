@@ -1,17 +1,17 @@
 const PROJECTS = {
   elementa: {
-    eyebrow: "The Gallery - Los Angeles, CA",
+    eyebrow: "The Gallery · Los Angeles, CA",
     title: "Elementa",
     summary: "Immersive dining theater at The Gallery in downtown Los Angeles.",
     tag: "Themed Entertainment · Projection Mapping",
     body: [
-      "<strong>Elementa</strong> is an immersive dining theater experience at <strong>The Gallery</strong> in downtown Los Angeles. Guests are taken on a 5-course culinary journey through the five classical elements - Earth, Water, Air, Fire, and the Aether - with each course preceded by a live show moment from our narrator character, <strong>The Curator</strong>.",
+      "<strong>Elementa</strong> is an immersive dining theater experience at <strong>The Gallery</strong> in downtown Los Angeles. Guests are taken on a 5-course culinary journey through the five classical elements &mdash; Earth, Water, Air, Fire, and the Aether &mdash; with each course preceded by a live show moment from our narrator character, <strong>The Curator</strong>.",
       "The 80-seat theater features 20 interactive projection mapped tables that respond to hand gestures, four massive projection mapped windows, and two large sculptural surfaces used as projection canvases. Every surface in the room becomes part of the story.",
       "<strong>Elementa</strong> opened in <strong>January 2025</strong> to rave reviews for the food, the live performance, and the overall theater experience."
     ],
     body2: [
       "Before opening, I created four photoreal 360-degree <strong>Unreal Engine</strong> environments, totaling 24K resolution, for the theater's projection mapped walls.",
-      "As <strong>Technical Director</strong>, I was the sole owner of every AV system in the building - 27 projectors, 36 networked video servers, and Q-SYS - and was responsible for everything from hardware maintenance and software upkeep to overseeing new media content production and seasonal updates."
+      "As <strong>Technical Director</strong>, I was the sole owner of every AV system in the building &mdash; 27 projectors, 36 networked video servers, and Q-SYS &mdash; and was responsible for everything from hardware maintenance and software upkeep to overseeing new media content production and seasonal updates."
     ],
     gallery: [
       {
@@ -26,32 +26,32 @@ const PROJECTS = {
       },
       {
         src: "assets/images/elementa/elementa-3.webp",
-        alt: "The Gallery Theater during Elementa's 'The Aether' course.",
-        caption: "The Gallery Theater during Elementa's 'The Aether' course."
+        alt: "The Gallery theater during Elementa's 'The Aether' course",
+        caption: "The Gallery theater during Elementa's 'The Aether' course."
       },
       {
         src: "assets/images/elementa/IMG_3321.webp",
-        alt: "Elementa guest seating and projection design",
+        alt: "Mockup bay with a rainforest environment projected on a test wall above a prototype table",
         caption: "Our mockup bay for the projection mapped tables, where we designed and tested the interactive table system as well as one wall."
       },
       {
         src: "assets/images/elementa/IMG_3437.webp",
-        alt: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)",
-        caption: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)"
+        alt: "Unreal Engine 5 jungle environment with a low sun behind the trees, rendered for the 'Earth' course wall projection",
+        caption: "Unreal Engine 5 environment for the 'Earth' course wall projection. (Designed and rendered by me)"
       },
       {
         src: "assets/images/elementa/NorthWest_Render04.1062.webp",
-        alt: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)",
-        caption: "Unreal Engine 5 environment for wall projection for 'Earth' course. (Designed and rendered by me)"
+        alt: "Unreal Engine 5 jungle environment in daylight, rendered for the 'Earth' course wall projection",
+        caption: "A daylight look for the same 'Earth' course environment. (Designed and rendered by me)"
       },
       {
         src: "assets/images/elementa/IMG_1825.webp",
-        alt: "Testing tabletop 3d printed sculpture, seeing how tall we could make it. (3D printed and assembled by me)",
-        caption: "Testing tabletop 3d printed sculpture, seeing how tall we could make it. (3D printed and assembled by me)"
+        alt: "Tall 3D printed tabletop sculpture prototype",
+        caption: "Testing the 3D printed tabletop sculpture to see how tall we could make it. (3D printed and assembled by me)"
       },
       {
         src: "assets/images/elementa/IMG_2322.webp",
-        alt: "Testing projection mapping content on the tabletop sculpture.",
+        alt: "Projection mapping content tested on the tabletop sculpture",
         caption: "Testing projection mapping content on the tabletop sculpture."
       },
       {
@@ -67,14 +67,14 @@ const PROJECTS = {
     ]
   },
   "horizon-lounge": {
-    eyebrow: "The Gallery - Los Angeles, CA",
+    eyebrow: "The Gallery · Los Angeles, CA",
     title: "Horizon Lounge",
     summary: "Projection mapped miniature LA skyline bar at The Gallery.",
     tag: "3D Printing · Projection Mapping",
     body: [
       "The <strong>Horizon Lounge</strong> is the bar and restaurant space within <strong>The Gallery</strong> in downtown Los Angeles. The concept: a living, breathing miniature version of the Downtown LA skyline with projection mapping and miniature screens in the windows to make it come alive.",
       "I led a team of five to design and model <strong>52 unique miniature building facades</strong>, with integrated LED lighting and more than 80 synced 3\" to 12\" screens, all 3D printed in-house at our shop in Burbank, California. The assembly structure was engineered to allow individual facades to be removed easily for repairs and seasonal updates.",
-      "The cityscape is updated seasonally. For <strong>Valentine's Day 2025</strong>, the city was mapped to show hearts and candy with a warm sunset filling the skyline behind it. As you can see below the night of the SuperBowl the miniature town came alive with football fever, showing team colors and logos on the buildings and in the windows."
+      "The cityscape is updated seasonally. For <strong>Valentine's Day 2025</strong>, the city was mapped to show hearts and candy with a warm sunset filling the skyline behind it. On the night of the Super Bowl, shown below, the miniature city came alive with football fever, with team colors and logos on the buildings and in the windows."
     ],
     body2: [
       "As <strong>Technical Director</strong>, I oversaw the production and installation of all immersive elements in the space, as well as ongoing maintenance of the projection systems and the creation of new seasonal content."
@@ -82,18 +82,18 @@ const PROJECTS = {
     gallery: [
       {
         src: "assets/images/horizon-lounge/horizon-superbowl.webp",
-        alt: "Super Bowl week look for the Horizon Lounge miniature skyline installation at The Gallery",
-        caption: "Super Bowl week look for the Horizon Lounge miniature skyline installation at The Gallery"
+        alt: "Horizon Lounge miniature skyline showing football team colors and logos",
+        caption: "Super Bowl week look for the Horizon Lounge miniature skyline at The Gallery."
       },
       {
         src: "assets/images/horizon-lounge/horizon-night.webp",
-        alt: "Skyline Bar comes alive at night",
-        caption: "Skyline Bar comes alive at night"
+        alt: "The Horizon Lounge miniature skyline lit up at night",
+        caption: "The skyline bar comes alive at night."
       },
       {
         type: "video",
         src: "assets/images/horizon-lounge/horizon-shadowbox-vid.mp4",
-        caption: "Secondary 'mini-city' installation. 3D printed facade over an 86in TV with matching content."
+        caption: "Secondary 'mini-city' installation. 3D printed facade over an 86-inch TV with matching content."
       },
       {
         src: "assets/images/horizon-lounge/IMG_0667.webp",
@@ -102,13 +102,13 @@ const PROJECTS = {
       },
       {
         src: "assets/images/horizon-lounge/IMG_1421.webp",
-        alt: "First test stand-up of one corner of the Horizon Lounge miniature city, fully painted.",
+        alt: "One fully painted corner of the Horizon Lounge miniature city standing in the shop",
         caption: "First test stand-up of one corner of the Horizon Lounge miniature city, fully painted."
       },
       {
         src: "assets/images/horizon-lounge/horizon-maya-render.webp",
-        alt: "3D render of one corner of the miniature city model in Autodesk Maya (designed and modelled by me)",
-        caption: "3D render of one corner of the miniature city model in Autodesk Maya (designed and modelled by me)"
+        alt: "3D render of one corner of the miniature city model in Autodesk Maya ",
+        caption: "3D render of one corner of the miniature city model in Autodesk Maya. (Designed and modeled by me)"
       }
     ],
     meta: [
@@ -165,6 +165,14 @@ let ndaLockedUntil = 0;
 
 const KNOWN_VIEWS = new Set(["home", "about", "projects", "contact", "project"]);
 
+const SITE_TITLE = document.title;
+const VIEW_TITLES = { about: "About", projects: "Projects", contact: "Contact" };
+
+function updateDocumentTitle(view, slug) {
+  const label = view === "project" ? getProject(slug).project?.title : VIEW_TITLES[view];
+  document.title = label ? `${label} \u2014 Colin Ulmer` : SITE_TITLE;
+}
+
 function normalizeRoute(view, slug) {
   if (!KNOWN_VIEWS.has(view)) {
     return { view: "home", slug: null };
@@ -193,7 +201,13 @@ function parseHashRoute() {
   }
 
   if (hash.startsWith("project/")) {
-    return normalizeRoute("project", decodeURIComponent(hash.slice("project/".length)));
+    let slug = null;
+    try {
+      slug = decodeURIComponent(hash.slice("project/".length));
+    } catch {
+      // Malformed percent-escape (e.g. "#project/%"); fall through to the project list.
+    }
+    return normalizeRoute("project", slug);
   }
 
   return { view: "home", slug: null };
@@ -205,7 +219,7 @@ function makeHash(view, slug) {
   }
 
   if (view === "project") {
-    return `#project/${slug}`;
+    return `#project/${encodeURIComponent(slug)}`;
   }
 
   return `#${view}`;
@@ -269,6 +283,8 @@ function activateView(view, slug) {
     backDestination = "home";
     navBack.textContent = "← Home";
   }
+
+  updateDocumentTitle(view, slug);
 
   const activeView = document.getElementById(targetViewId);
   if (activeView) {
@@ -358,6 +374,7 @@ function renderProject(slug) {
                         decoding="async"
                         fetchpriority="low"
                         tabindex="0"
+                        role="button"
                         data-lightbox
                       />
                     `
@@ -432,10 +449,20 @@ function setupProjectMedia() {
     }
   }
 
-  if (reduceMotion || !("IntersectionObserver" in window)) {
+  if (reduceMotion) {
+    // No autoplay: show the first frame and let the visitor press play.
+    videos.forEach((video) => {
+      video.controls = true;
+      video.preload = "metadata";
+      loadVideo(video);
+    });
+    return;
+  }
+
+  if (!("IntersectionObserver" in window)) {
     videos.forEach((video) => {
       loadVideo(video);
-      if (!reduceMotion) playSafely(video);
+      playSafely(video);
     });
     return;
   }
@@ -687,6 +714,8 @@ window.addEventListener("popstate", (event) => {
   activateView(route.view, route.slug);
 });
 
+const copyStatusTimers = new WeakMap();
+
 async function copyValueToClipboard(button) {
   const value = button.dataset.copyValue;
   const card = button.closest(".contact-card");
@@ -711,6 +740,14 @@ async function copyValueToClipboard(button) {
   } catch {
     status.textContent = "Could not copy. Please copy the text manually.";
   }
+
+  clearTimeout(copyStatusTimers.get(status));
+  copyStatusTimers.set(
+    status,
+    setTimeout(() => {
+      status.textContent = "";
+    }, 4000)
+  );
 }
 
 const initialRoute = parseHashRoute();

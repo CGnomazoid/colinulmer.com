@@ -34,13 +34,13 @@
       }
     }
 
+    // Set the poster up front so reduced-motion visitors still get the still frame.
+    if (video.dataset.poster && !video.poster) {
+      video.poster = video.dataset.poster;
+    }
+
     function loadAndPlay() {
       const src = video.dataset.src;
-      const poster = video.dataset.poster;
-
-      if (poster && !video.poster) {
-        video.poster = poster;
-      }
 
       if (!video.getAttribute("src") && src) {
         video.src = src;

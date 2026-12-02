@@ -1,5 +1,5 @@
 /* Runs Colin's move search off the main thread so the board stays responsive. */
-importScripts("chess-engine.js");
+importScripts("chess-engine.js?v=2");
 
 self.onmessage = (event) => {
   const { id, fen, moves, options } = event.data;
