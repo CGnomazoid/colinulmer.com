@@ -18,6 +18,8 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          # Explicit FTPS so the credentials are not sent in plain text.
+          protocol: ftps
           server-dir: /
           exclude: |
             **/.git*
