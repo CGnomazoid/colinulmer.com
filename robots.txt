@@ -1,4 +1,4 @@
 User-agent: *
-Disallow: /assets/nda/
+Allow: /
 
 Sitemap: https://colinulmer.com/sitemap.xml
