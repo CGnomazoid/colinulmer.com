@@ -10,6 +10,13 @@
   display: none !important;
 }
 
+/* Registered so the glass tint can animate on hover. */
+@property --lg-tint {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: rgba(255, 255, 255, 0.06);
+}
+
 :root {
   --bg: #0a0e14;
   --panel: rgba(9, 14, 20, 0.78);
@@ -152,37 +159,71 @@ textarea {
   transform: translateY(-0.4rem);
 }
 
+.nav-chip,
+.lg {
+  /* Liquid glass: clear body, bright rim, specular that follows the pointer.
+     --lg-refract is set by assets/js/liquid-glass.js (Chromium only). */
+  --lg-tint: rgba(255, 255, 255, 0.06);
+  --lg-rim: rgba(255, 255, 255, 0.5);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(120px circle at var(--lg-x, 30%) var(--lg-y, 0%), rgba(255, 255, 255, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 55%),
+    var(--lg-tint);
+  box-shadow:
+    inset 0 1px 0.5px var(--lg-rim),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -10px 18px -12px rgba(255, 255, 255, 0.28),
+    0 8px 24px rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7) brightness(0.9);
+  backdrop-filter: blur(14px) saturate(1.7) brightness(0.9);
+}
+
+/* Chromium: swap the heavy frost for real edge refraction. */
+.lg-refract .nav-chip,
+.lg-refract .lg {
+  backdrop-filter: blur(1.5px) var(--lg-refract, blur(10px)) saturate(1.8) brightness(0.82);
+}
+
 .nav-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
   padding: 0.8rem 1.15rem;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius-pill);
-  background: rgba(10, 15, 21, 0.68);
   color: var(--text);
   text-decoration: none;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-size: 0.72rem;
   font-weight: 700;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
   cursor: pointer;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+  transition: --lg-tint 180ms ease, border-color 180ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .nav-chip:hover,
 .nav-chip:focus-visible {
-  background: rgba(246, 179, 108, 0.16);
+  --lg-tint: rgba(246, 179, 108, 0.2);
+  --lg-rim: rgba(255, 226, 190, 0.75);
   border-color: rgba(246, 179, 108, 0.58);
-  transform: translateY(-1px);
+  transform: translateY(-1px) scale(1.03);
   outline: none;
 }
 
+/* Squish on press, spring back on release. */
+.nav-chip:active {
+  transform: scale(0.96);
+  transition-duration: 80ms;
+}
+
 .nav-chip.active {
-  background: rgba(246, 179, 108, 0.22);
+  --lg-tint: rgba(246, 179, 108, 0.26);
   border-color: rgba(246, 179, 108, 0.7);
 }
 
@@ -221,14 +262,13 @@ textarea {
   align-items: center;
   padding: 0.5rem 0.86rem;
   border-radius: 999px;
-  border: 1px solid rgba(245, 239, 227, 0.28);
-  background: rgba(8, 12, 18, 0.46);
-  color: rgba(245, 239, 227, 0.9);
+  border: 1px solid rgba(245, 239, 227, 0.22);
+  color: rgba(245, 239, 227, 0.95);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
   font-size: 0.92rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-weight: 700;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
 }
 
 .hero-title {
@@ -305,7 +345,10 @@ textarea {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%),
     var(--panel);
-  box-shadow: var(--shadow);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    var(--shadow);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   margin-bottom: 0;
@@ -365,6 +408,9 @@ textarea {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: var(--panel-strong);
   border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.05);
 }
 
 .story-grid {
@@ -1048,8 +1094,8 @@ img.project-gallery-media:focus-visible {
   }
 
   .nav-chip {
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px) saturate(1.7) brightness(0.9);
+    backdrop-filter: blur(10px) saturate(1.7) brightness(0.9);
   }
 }
 
