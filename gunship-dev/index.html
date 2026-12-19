@@ -1,220 +1,126 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Gunship</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#000000">
+	<title>Gunship</title>
+	<style>
+		:root { color-scheme: dark; --amber: #ffbf42; background: #000; }
+		body { margin: 0; overflow: hidden; color: #f3f1e9; font: 16px/1.4 system-ui, sans-serif; }
+		#canvas { display: block; outline: 0; touch-action: none; }
+		#loader {
+			position: fixed; inset: 0; background: #000; display: grid;
+			place-items: center; overflow: auto; transition: opacity 180ms;
+		}
+		#loader.ready { opacity: 0; pointer-events: none; }
+		#panel { width: min(76vw, 440px); padding: 2rem 0; text-align: center; }
+		#lockup { display: grid; place-items: center; height: min(29vw, 27vh, 158px); }
+		#logo { width: 100%; height: min(29vw, 27vh, 158px); object-fit: contain; }
+		#wordmark {
+			font: 900 min(10vw, 13vh, 58px)/1 Arial, sans-serif;
+			letter-spacing: .12em; padding-left: .12em;
+		}
+		#transfer { width: 82%; margin: clamp(20px, 5vh, 42px) auto 0; }
+		#track { height: 3px; overflow: hidden; background: #30291e; }
+		#bar { height: 100%; background: var(--amber); transform-origin: left; transition: transform 150ms; }
+		#track.busy #bar { width: 30%; animation: scan 1.4s ease-in-out infinite alternate; }
+		@keyframes scan { from { transform: translateX(0); } to { transform: translateX(233%); } }
+		#readout {
+			display: flex; justify-content: space-between; margin-top: 12px;
+			color: var(--amber); letter-spacing: .16em; font: 600 12px/1.5 ui-monospace, monospace;
+		}
+		#message { margin: 1.5rem auto 1rem; overflow-wrap: anywhere; }
+		button { color: var(--amber); background: transparent; border: 1px solid; padding: .85em 2em; font: inherit; cursor: pointer; }
+		@media (prefers-reduced-motion: reduce) {
+			#track.busy #bar { animation: none; width: 100%; opacity: .5; }
+			#loader, #bar { transition: none; }
+		}
+	</style>
+	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <meta name="robots" content="noindex, nofollow">
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+</head>
+<body>
+	<canvas id="canvas" tabindex="0" aria-label="Gunship"></canvas>
+	<main id="loader">
+		<div id="panel">
+			<div id="lockup">
+				<img id="logo" src="index.png" alt="Gunship" hidden>
+				<span id="wordmark" hidden>GUNSHIP</span>
+			</div>
+			<div id="transfer">
+				<div id="track" class="busy" role="progressbar" aria-label="Loading Gunship" aria-valuemin="0" aria-valuemax="100">
+					<div id="bar"></div>
+				</div>
+				<div id="readout"><span id="phase" role="status">LOADING</span><span id="percent"></span></div>
+			</div>
+			<div id="failure" hidden>
+				<p id="message" role="alert"></p>
+				<button type="button" id="retry">Retry</button>
+			</div>
+			<noscript><style>#transfer { display: none; }</style>Enable JavaScript to play Gunship.</noscript>
 		</div>
-
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":430356,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+	</main>
+	<script>
+		// Only reveal the exported horizontal artwork. With no custom image
+		// configured the exporter writes its own 4:3 splash, even when disabled.
+		(() => {
+			const logo = document.getElementById("logo");
+			function showBrand() {
+				const custom = logo.naturalWidth > logo.naturalHeight * 1.4;
+				logo.hidden = !custom;
+				document.getElementById("wordmark").hidden = custom;
 			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+			logo.onload = logo.onerror = showBrand;
+			if (logo.complete) showBrand();
+		})();
+	</script>
+	<script src="index.js"></script>
+	<script>
+		(async () => {
+			const get = id => document.getElementById(id);
+			const loader = get("loader");
+			const track = get("track");
+			function progress(loaded, total) {
+				// Some servers stream without a content length. Don't invent an ETA or percentage.
+				const known = Number.isFinite(total) && total > 0 && Number.isFinite(loaded);
+				track.classList.toggle("busy", !known);
+				if (!known) {
+					track.removeAttribute("aria-valuenow");
+					get("bar").style.transform = "";
+					get("percent").textContent = "";
+					if (get("phase").textContent !== "LOADING") get("phase").textContent = "LOADING";
+					return;
 				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+				const fraction = Math.max(0, Math.min(1, loaded / total));
+				const percent = Math.floor(100 * fraction);
+				track.setAttribute("aria-valuenow", percent);
+				get("bar").style.transform = "scaleX(" + fraction + ")";
+				get("percent").textContent = percent + "%";
+				const phase = fraction === 1 ? "STARTING" : "LOADING";
+				if (get("phase").textContent !== phase) get("phase").textContent = phase;
+			}
+			try {
+				if (typeof Engine === "undefined") throw new Error("Game files unavailable. Check your connection and retry.");
+				const missing = Engine.getMissingFeatures({ threads: false });
+				if (missing.length) throw new Error("This browser needs " + missing.join(", ") + " to run Gunship.");
+				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2064536,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+				await engine.startGame({ canvas: get("canvas"), onProgress: progress });
+				progress(1, 1);
+				requestAnimationFrame(() => {
+					loader.classList.add("ready");
+					setTimeout(() => loader.remove(), 200);
+				});
+			} catch (err) {
+				console.error(err);
+				get("transfer").hidden = true;
+				get("message").textContent = err.message || "Unable to start Gunship. Check your connection and retry.";
+				get("retry").onclick = () => location.reload();
+				get("failure").hidden = false;
+			}
+		})();
+	</script>
+</body>
 </html>
 
