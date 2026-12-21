@@ -1,39 +1,60 @@
-name: Deploy to Bluehost
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; let an in-flight deploy finish rather than cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Deploy via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Assemble site
+        run: |
+          mkdir _site
+          rsync -a ./ _site/ \
+            --exclude '_site' \
+            --exclude '.git*' \
+            --exclude '.DS_Store' \
+            --exclude '.aider*' \
+            --exclude '.claude/' \
+            --exclude '.github/' \
+            --exclude 'AGENTS.md' \
+            --exclude 'CLAUDE.md' \
+            --exclude 'README.md' \
+            --exclude 'package.json' \
+            --exclude 'package-lock.json' \
+            --exclude 'playwright.config.js' \
+            --exclude 'tests/' \
+            --exclude 'test-results/' \
+            --exclude 'scripts/' \
+            --exclude 'node_modules/'
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
         with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          # Explicit FTPS so the credentials are not sent in plain text.
-          protocol: ftps
-          server-dir: /
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.DS_Store
-            **/.aider*
-            **/.claude/**
-            **/.github/**
-            **/AGENTS.md
-            **/CLAUDE.md
-            **/README.md
-            **/package-lock.json
-            **/package.json
-            **/playwright.config.js
-            **/tests/**
-            **/test-results/**
-            **/scripts/**
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

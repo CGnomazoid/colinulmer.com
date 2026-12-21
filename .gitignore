@@ -1,8 +1,9 @@
 # macOS
 .DS_Store
 
-# Large splash video stays out of git (deployed separately / already on host)
+# Raw video exports stay out of git; only the shipped splash is tracked
 assets/videos/*.mp4
+!assets/videos/CU-DotCom-Splash-TMed.mp4
 assets/videos/*.mov
 assets/videos/*.webm
 

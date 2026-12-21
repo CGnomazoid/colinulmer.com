@@ -59,7 +59,13 @@ Open **http://localhost:5173**
 
 ## Deployment
 
-Pushes to the `main` branch trigger a GitHub Action (`.github/workflows/deploy.yml`) that deploys the site via FTP to Bluehost.
+Hosted on **GitHub Pages**. Pushes to `main` trigger `.github/workflows/deploy.yml`, which copies the site (minus repo tooling like `.github/` and `README.md`) into a Pages artifact and deploys it. It can also be run manually from the Actions tab.
+
+The custom domain is set in **Settings → Pages**, not with a `CNAME` file (Actions-based deploys ignore it). DNS lives on Cloudflare.
+
+Notes:
+- GitHub Pages can't set custom response headers, so there is no `.htaccess` equivalent. Anything committed here is publicly served.
+- Pages caches files for about 10 minutes, so a deploy can take a moment to show up.
 
 Work in progress lives on the `dev` branch — merge to `main` when ready to ship.
 
