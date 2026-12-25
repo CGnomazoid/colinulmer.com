@@ -37,10 +37,11 @@
 			<dl>
 				<dt>Left stick</dt><dd>Walk. Click it in to sprint, straight through walls.</dd>
 				<dt>Right stick</dt><dd>Turn</dd>
-				<dt>A</dt><dd>Jump</dd>
+				<dt>A</dt><dd>Jump. Press again in the air and hold for the jump jets.</dd>
 				<dt>Your fists</dt><dd>Punch. Faster hits harder.</dd>
 				<dt>X</dt><dd>Fire rockets from the left arm. Hold for a salvo. POD CAM on the left monitor shows where they'll land.</dd>
-				<dt>Grip</dt><dd>Hold near the big gun to pick it up, and use your other hand on the barrel to aim. Let go to drop it.</dd>
+				<dt>Grip</dt><dd>Hold near the big gun to pick it up, and use your other hand on the barrel to aim. Let go to drop it, or lift it past your shoulder first to hang it on your back. Reach back there to draw it.</dd>
+				<dt>Grip a prop or soldier</dt><dd>Pick it up and throw it.</dd>
 				<dt>Trigger</dt><dd>Fire</dd>
 				<dt>Fingertip</dt><dd>Press the buttons beside you and overhead. ADD FOES starts a fight.</dd>
 			</dl>
@@ -107,7 +108,7 @@
 				}
 				const missing = Engine.getMissingFeatures({ threads: false });
 				if (missing.length) throw new Error("The browser needs " + missing.join(", ") + ".");
-				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":22408592,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":22600764,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 				await engine.startGame({ canvas: canvas, onProgress: progress });
 			}
 			boot().catch(error => {
