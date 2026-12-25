@@ -109,8 +109,29 @@
 				}
 				const missing = Engine.getMissingFeatures({ threads: false });
 				if (missing.length) throw new Error("The browser needs " + missing.join(", ") + ".");
-				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":29624068,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
-				await engine.startGame({ canvas: canvas, onProgress: progress });
+				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":43666676,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+				// Inlined only for Pages. Keep one contiguous PCK and at most one part in flight.
+async function startParts(engine, parts, options) {
+	const total = parts.reduce((sum, [, size]) => sum + size, 0);
+	const bytes = new Uint8Array(total);
+	let offset = 0;
+	async function loadPack() {
+		for (const [name, size] of parts) {
+			const response = await fetch(name);
+			if (!response.ok) throw new Error("Game download failed (" + response.status + "). Please retry.");
+			const part = new Uint8Array(await response.arrayBuffer());
+			if (part.length !== size) throw new Error("Incomplete game download. Please retry.");
+			bytes.set(part, offset);
+			offset += size;
+			options.onProgress?.(offset, total);
+		}
+		await engine.preloadFile(bytes, "index.pck");
+	}
+	await Promise.all([engine.init("index"), loadPack()]);
+	await engine.start({ ...options, args: ["--main-pack", "index.pck", ...(options.args || [])] });
+}
+
+await startParts(engine, [["pack-000-c740340d1f7a2946.bin", 33554432], ["pack-001-c2409647471db19c.bin", 10112244]], { canvas: canvas, onProgress: progress });
 			}
 			boot().catch(error => {
 				enter.onclick = () => location.reload();
