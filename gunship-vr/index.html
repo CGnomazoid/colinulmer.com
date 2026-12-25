@@ -97,7 +97,7 @@
 				}
 				const missing = Engine.getMissingFeatures({ threads: false });
 				if (missing.length) throw new Error("The browser needs " + missing.join(", ") + ".");
-				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":203524396,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":203528044,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 				// Inlined only for Pages. Keep one contiguous PCK and at most one part in flight.
 async function startParts(engine, parts, options) {
 	const total = parts.reduce((sum, [, size]) => sum + size, 0);
@@ -119,7 +119,7 @@ async function startParts(engine, parts, options) {
 	await engine.start({ ...options, args: ["--main-pack", "index.pck", ...(options.args || [])] });
 }
 
-await startParts(engine, [["pack-000-b3809668cd666316.bin", 33554432], ["pack-001-00d87bd1339650fa.bin", 33554432], ["pack-002-9f2320ff25ac7de5.bin", 33554432], ["pack-003-05d12c72f369fb3e.bin", 33554432], ["pack-004-2990160c93fd949d.bin", 33554432], ["pack-005-e7139c2966ce464b.bin", 33554432], ["pack-006-aa208edd85074aeb.bin", 2197804]], { canvas: canvas, onProgress: progress });
+await startParts(engine, [["pack-000-7a61aa1b63c3e495.bin", 33554432], ["pack-001-85b3dcb5c743003d.bin", 33554432], ["pack-002-585e925bf23828cd.bin", 33554432], ["pack-003-f6f1c82c37172118.bin", 33554432], ["pack-004-aae23f0d7911ebca.bin", 33554432], ["pack-005-1bd825f1320096c2.bin", 33554432], ["pack-006-61044d0b6547a0e8.bin", 2201452]], { canvas: canvas, onProgress: progress });
 			}
 			boot().catch(error => {
 				enter.onclick = () => location.reload();
