@@ -39,9 +39,9 @@
 				<dt>Right stick</dt><dd>Turn</dd>
 				<dt>A</dt><dd>Jump</dd>
 				<dt>Your fists</dt><dd>Punch. Faster hits harder.</dd>
-				<dt>Grip</dt><dd>Hold near the big gun to pick it up. Let go to drop it.</dd>
+				<dt>Grip</dt><dd>Hold near the big gun to pick it up, and use your other hand on the barrel to aim. Let go to drop it.</dd>
 				<dt>Trigger</dt><dd>Fire</dd>
-				<dt>Fingertip</dt><dd>Press the buttons on the two consoles.</dd>
+				<dt>Fingertip</dt><dd>Press the buttons beside you and overhead. ADD FOES starts a fight.</dd>
 			</dl>
 			<button id="enter" disabled>Enter VR</button>
 			<p id="status" role="status">Loading the mech…</p>
@@ -106,7 +106,7 @@
 				}
 				const missing = Engine.getMissingFeatures({ threads: false });
 				if (missing.length) throw new Error("The browser needs " + missing.join(", ") + ".");
-				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16779068,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":22351376,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 				await engine.startGame({ canvas: canvas, onProgress: progress });
 			}
 			boot().catch(error => {
