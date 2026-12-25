@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="robots" content="noindex, nofollow">
 	<meta name="theme-color" content="#06121e">
-	<title>Gunship VR · Desert Outpost</title>
+	<title>Gunship VR</title>
 	<style>
 		:root { color-scheme: dark; background: #06121e; color: #f2f6fa; font: 18px/1.45 system-ui, sans-serif; }
 		body { margin: 0; }
@@ -28,9 +28,9 @@
 	<canvas id="canvas" tabindex="0"></canvas>
 	<main id="lobby">
 		<article>
-			<header>GUNSHIP VR &nbsp; / &nbsp; DESERT OUTPOST</header>
-			<h1>Gunner station</h1>
-			<p>Sit facing forward with both Quest controllers ready. Grip the right stick to aim and pull the trigger to fire. Tilt the left stick to zoom. Press X to recenter.</p>
+			<header>GUNSHIP VR</header>
+			<h1>Command center</h1>
+			<p>Sit facing forward with both Quest controllers ready. Squeeze grip on a knob and twist to pick a map, touch a key to pick your station, then lift the cover and press LAUNCH. X recenters. Y opens the menu in flight and brings you back when the sortie ends.</p>
 			<button id="enter" disabled>Enter VR</button>
 			<p id="status" role="status">Loading the station…</p>
 			<footer id="stats">AC-130U &nbsp; · &nbsp; SOLO &nbsp; · &nbsp; AI PILOT</footer>
@@ -69,7 +69,7 @@
 				ready() {
 					loadTime = "Ready in " + (performance.now() / 1000).toFixed(1) + " s";
 					stats.textContent = loadTime;
-					offer("Enter VR", "Use the headset menu to leave VR. Each visit starts a new sortie.");
+					offer("Enter VR", "Use the headset menu to leave VR. Each visit starts in the command center.");
 				},
 				unavailable() {
 					enter.disabled = true;
@@ -82,7 +82,7 @@
 				ended(seconds, frames) {
 					const fps = seconds > 0 ? Math.round(frames / seconds) : 0;
 					stats.textContent = loadTime + "   ·   " + Math.round(seconds) + " s in VR   ·   " + fps + " FPS average";
-					offer("Enter VR", "Session ended. Start another sortie when ready.");
+					offer("Enter VR", "Session ended. Enter again when ready.");
 				},
 				failed(reason) { offer("Try again", "Could not enter VR. " + reason); }
 			};
@@ -97,7 +97,7 @@
 				}
 				const missing = Engine.getMissingFeatures({ threads: false });
 				if (missing.length) throw new Error("The browser needs " + missing.join(", ") + ".");
-				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":158196688,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+				const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":181324376,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 				// Inlined only for Pages. Keep one contiguous PCK and at most one part in flight.
 async function startParts(engine, parts, options) {
 	const total = parts.reduce((sum, [, size]) => sum + size, 0);
@@ -119,7 +119,7 @@ async function startParts(engine, parts, options) {
 	await engine.start({ ...options, args: ["--main-pack", "index.pck", ...(options.args || [])] });
 }
 
-await startParts(engine, [["pack-000-9f64fd5e52b93814.bin", 33554432], ["pack-001-112aa334da1f8c74.bin", 33554432], ["pack-002-3cdf4fbf427888a2.bin", 33554432], ["pack-003-ae400c09e116d110.bin", 33554432], ["pack-004-c5b24240905aca83.bin", 23978960]], { canvas: canvas, onProgress: progress });
+await startParts(engine, [["pack-000-6c11fa74681e74f6.bin", 33554432], ["pack-001-026793e691108b8e.bin", 33554432], ["pack-002-72382447b8ea309f.bin", 33554432], ["pack-003-2d77080af2aad3d6.bin", 33554432], ["pack-004-5bebad5c83d29158.bin", 33554432], ["pack-005-37bcd211b80ddad5.bin", 13552216]], { canvas: canvas, onProgress: progress });
 			}
 			boot().catch(error => {
 				enter.onclick = () => location.reload();
